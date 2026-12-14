@@ -1,0 +1,17 @@
+# Changelog
+
+Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
+
+## 2026-12-14
+- **v2 skeleton (branch `claude/project-thread-70tedw`)** from reference `misc/designs/DESIGN_1.md`: pure-black site with one Three.js particle field that morphs per chapter (`>_` mark → service clusters → stack layers → grass meadow → portal). New dark tokens and Hanken Grotesk replace the light v1 system; new components live in `components/v2/`, and the old ones are left untouched and unused.
+- Contact form now shows an honest error on a failed send instead of a fake success.
+- Rewrote `CLAUDE.md` for the new workflow: reference-driven builds (Refero, Godly, 21st.dev), `impeccable` as master design skill plus `gsap`/`threejs`, Playwright previews. `notes.md` is now archive-only; blueprint no longer source of truth.
+- Added `DESIGN.md` (palette, type, shape, motion, section order) and this changelog.
+- Ran the site locally and captured mobile (390px) and desktop (1440px) previews.
+
+## Before 2026-12-14 (from git log)
+- Philosophy section moved to a dark theme; Navbar simplified.
+- Services rebuilt with interactive device mockups; Contact form wired to a backend API route.
+- Footer and liquid-metal Hero CTA added; preloader removed.
+- Expertise logo marquee (TechMarquee), MacDock and MeshTitle components added.
+- Hero, Services, Expertise, Philosophy, Contact sections built.
