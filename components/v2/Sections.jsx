@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUp, Plus } from '@phosphor-icons/react';
+import { ArrowUp, Plus } from '@phosphor-icons/react';
 import { LogoMark, scrollToHash } from './Nav';
 
 const SERVICES = [
@@ -141,7 +141,7 @@ const RULES = [
   ],
 ];
 
-// Content is visible by default; GSAP only enhances it on first entry.
+// Content is visible by default; GSAP only enhances it on entry.
 export function useReveal() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -158,6 +158,25 @@ export function useReveal() {
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
         });
       });
+      // Masked line rises (headlines).
+      gsap.utils.toArray('[data-lines]').forEach((el) => {
+        gsap.from(el.querySelectorAll('.line > span'), {
+          yPercent: 112,
+          duration: 1.25,
+          ease: 'expo.out',
+          stagger: 0.09,
+          delay: Number(el.dataset.lines) || 0,
+          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+        });
+      });
+      // Words brighten as you read (scrubbed to scroll).
+      gsap.utils.toArray('[data-words]').forEach((el) => {
+        gsap.fromTo(
+          el.querySelectorAll('.word'),
+          { opacity: 0.16 },
+          { opacity: 1, ease: 'none', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 78%', end: 'bottom 52%', scrub: true } }
+        );
+      });
     });
     return () => ctx.revert();
   }, []);
@@ -165,41 +184,89 @@ export function useReveal() {
 
 const container = 'mx-auto w-full max-w-[1280px] px-6 md:px-12';
 
+function Lines({ lines, as: Tag = 'h2', className = '', delay = 0 }) {
+  return (
+    <Tag className={className} data-lines={delay}>
+      {lines.map((l, i) => (
+        <span key={i} className={`line ${l.className || ''}`}>
+          <span>{l.text}</span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+function Words({ text, accent, className = '' }) {
+  const words = text.split(' ');
+  return (
+    <p className={className} data-words>
+      {words.map((w, i) => (
+        <span key={i} className={`word ${accent && i >= words.length - accent ? 'text-saffron' : ''}`}>
+          {w}{' '}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function useActive(attr) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const els = document.querySelectorAll(`[${attr}]`);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((en) => en.isIntersecting && setActive(Number(en.target.getAttribute(attr)))),
+      { rootMargin: '-50% 0px -50% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [attr]);
+  return active;
+}
+
 export function Hero() {
   return (
-    <section id="top" data-chapter="0" className="relative flex min-h-[100svh] items-end pb-24 pt-32 lg:items-center lg:pb-0">
+    <section id="top" data-chapter="0" data-shape="hero" className="relative flex min-h-[100svh] flex-col justify-end pt-32">
       <div className={`${container} grid grid-cols-12`}>
-        <div className="col-span-12 lg:col-span-6">
-          <h1 className="t-display text-bone" data-reveal="0.2">
-            Clean engineering, <span className="text-saffron">modern design.</span>
-          </h1>
-          <p className="t-body mt-8 max-w-[30rem] text-mist" data-reveal="0.35">
-            Touch grass. Then build something great. A quiet space for software craftsmanship, bespoke interfaces, and
-            dependable engineering.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-8" data-reveal="0.5">
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToHash('#contact');
-              }}
-              className="btn-iris"
-            >
-              Start a project
-            </a>
-            <a
-              href="#services"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToHash('#services');
-              }}
-              className="group inline-flex items-center gap-2 text-[15px] text-ash transition-colors hover:text-bone"
-            >
-              See what we build
-              <ArrowDown size={14} className="transition-transform duration-500 ease-out-expo group-hover:translate-y-0.5" />
-            </a>
+        <div className="col-span-12 lg:col-span-7">
+          <Lines
+            as="h1"
+            className="t-display text-bone"
+            delay={0.25}
+            lines={[{ text: 'Clean' }, { text: 'engineering,' }, { text: 'modern design.', className: 'text-saffron lg:pl-[1.4em]' }]}
+          />
+          <div className="mt-10 grid gap-10 sm:grid-cols-[minmax(0,26rem)_auto] sm:items-end">
+            <p className="t-body text-mist" data-reveal="0.6">
+              Touch grass. Then build something great. A quiet space for software craftsmanship, bespoke interfaces, and
+              dependable engineering.
+            </p>
+            <div className="flex flex-wrap items-center gap-7" data-reveal="0.75">
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToHash('#contact');
+                }}
+                className="btn-iris"
+              >
+                Start a project
+              </a>
+            </div>
           </div>
+        </div>
+      </div>
+      <div className={`${container} mt-16 pb-8`}>
+        <div className="flex items-center justify-between border-t border-white/10 pt-6" data-reveal="0.9">
+          <span className="t-label text-ash">Websites · Web apps · AI · Support</span>
+          <button
+            type="button"
+            onClick={() => scrollToHash('#manifesto')}
+            className="group inline-flex items-center gap-3 text-[14px] text-ash transition-colors hover:text-bone"
+          >
+            Scroll
+            <span className="relative block h-8 w-px overflow-hidden bg-white/15">
+              <span className="absolute inset-x-0 top-0 h-1/2 animate-scrollcue bg-bone" />
+            </span>
+          </button>
         </div>
       </div>
     </section>
@@ -208,90 +275,23 @@ export function Hero() {
 
 export function Manifesto() {
   return (
-    <section id="manifesto" data-chapter="1" className="relative flex min-h-[120svh] items-center py-[20vh]">
-      <div className={container}>
-        <p className="t-h2 max-w-[60rem] text-bone" data-reveal>
-          We’re four developers who build like it matters, <span className="text-ash">then log off.</span>
-        </p>
-        <div className="mt-16 grid gap-10 md:grid-cols-2 lg:max-w-[64rem]">
-          <p className="t-body text-mist" data-reveal="0.1">
-            You talk directly to the people writing your code. No account managers, no hand-offs, no game of telephone between
-            your idea and what goes live.
-          </p>
-          <p className="t-body text-mist" data-reveal="0.18">
-            Logging off is part of the process. Rested people catch the bugs that tired people ship, and fresh eyes are how
-            good work becomes great work.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Process() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const els = document.querySelectorAll('[data-step-index]');
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) setActive(Number(en.target.dataset.stepIndex));
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <section id="process" data-chapter="3" className="relative pt-[30vh]">
+    <section id="manifesto" data-chapter="1" data-shape="manifesto" className="relative py-[26vh]">
       <div className={`${container} grid grid-cols-12`}>
-        <div className="col-span-12 lg:col-span-6">
-          <h2 className="t-h2 text-bone" data-reveal>
-            From first call to launch, and after.
-          </h2>
-          <ol className="mt-[8vh]">
-            {STEPS.map(([t, d], i) => (
-              <li
-                key={t}
-                data-step-index={i}
-                data-focus-index={i}
-                className={`flex min-h-[60vh] flex-col justify-center transition-opacity duration-700 ${
-                  active === i ? 'opacity-100' : 'opacity-30'
-                }`}
-              >
-                <span className="t-label tabular-nums text-saffron">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="t-h3 mt-4 text-bone">{t}</h3>
-                <p className="t-body mt-5 max-w-[32rem] text-mist">{d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Faq() {
-  return (
-    <section id="faq" data-chapter="6" className="relative pt-[30vh]">
-      <div className={`${container} grid grid-cols-12`}>
-        <div className="col-span-12 lg:col-span-6">
-          <h2 className="t-h2 text-bone" data-reveal>
-            Questions, answered straight.
-          </h2>
-          <div className="mt-16 border-t border-white/10">
-            {FAQS.map(([q, a]) => (
-              <details key={q} className="group border-b border-white/10">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[19px] text-bone transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <Plus size={16} className="shrink-0 text-ash transition-transform duration-500 ease-out-expo group-open:rotate-45" />
-                </summary>
-                <p className="max-w-[34rem] pb-7 text-[16px] font-extralight leading-relaxed text-mist">{a}</p>
-              </details>
-            ))}
+        <div className="col-span-12 lg:col-span-7 lg:col-start-6">
+          <Words
+            className="t-h2 text-bone"
+            accent={2}
+            text="We’re four developers who build like it matters, then log off."
+          />
+          <div className="mt-16 grid gap-10 md:grid-cols-2">
+            <p className="t-body text-mist" data-reveal>
+              You talk directly to the people writing your code. No account managers, no hand-offs, no game of telephone
+              between your idea and what goes live.
+            </p>
+            <p className="t-body text-mist" data-reveal="0.12">
+              Logging off is part of the process. Rested people catch the bugs that tired people ship, and fresh eyes are how
+              good work becomes great work.
+            </p>
           </div>
         </div>
       </div>
@@ -300,44 +300,30 @@ export function Faq() {
 }
 
 export function Services() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const els = document.querySelectorAll('[data-service-index]');
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) setActive(Number(en.target.dataset.serviceIndex));
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
+  const active = useActive('data-service-index');
   return (
-    <section id="services" data-chapter="2" className="relative pt-[30vh]">
+    <section id="services" data-chapter="2" data-shape="services-0" className="relative pt-[22vh]">
       <div className={`${container} grid grid-cols-12`}>
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-          <h2 className="t-h2 text-bone" data-reveal>
-            One team, every layer of the build.
-          </h2>
-          <div className="mt-[12vh]">
+          <Lines className="t-h2 text-bone" lines={[{ text: 'One team,' }, { text: 'every layer of the build.' }]} />
+          <div className="mt-[10vh]">
             {SERVICES.map((s, i) => (
               <article
                 key={s.title}
                 data-service-index={i}
-                data-focus-index={i}
-                className={`flex min-h-[80vh] flex-col justify-center py-16 transition-opacity duration-700 lg:min-h-[90vh] ${
-                  active === i ? 'opacity-100' : 'opacity-30'
+                data-shape={`services-${i}`}
+                className={`flex min-h-[90vh] flex-col justify-center py-16 transition-[opacity,filter] duration-700 ${
+                  active === i ? 'opacity-100' : 'opacity-25 blur-[1px]'
                 }`}
               >
-                <h3 className="t-h3 text-bone">{s.title}</h3>
+                <p className="t-label tabular-nums text-ash">
+                  <span className="text-bone">{String(i + 1).padStart(2, '0')}</span> / {String(SERVICES.length).padStart(2, '0')}
+                </p>
+                <h3 className="t-h3 mt-5 text-bone">{s.title}</h3>
                 <p className="t-body mt-6 max-w-[34rem] text-mist">{s.description}</p>
-                <dl className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+                <dl className="mt-12 grid gap-x-10 sm:grid-cols-2">
                   {s.items.map(([t, d]) => (
-                    <div key={t}>
+                    <div key={t} className="border-t border-white/10 py-5">
                       <dt className="text-[17px] text-bone">{t}</dt>
                       <dd className="mt-2 text-[15px] font-light leading-relaxed text-ash">{d}</dd>
                     </div>
@@ -352,24 +338,76 @@ export function Services() {
   );
 }
 
-export function Expertise() {
+export function Process() {
+  const active = useActive('data-step-index');
   return (
-    <section id="expertise" data-chapter="4" className="relative pb-[20vh] pt-[30vh]">
+    <section id="process" data-chapter="3" data-shape="process-0" className="relative pt-[26vh]">
+      <div className={`${container} grid grid-cols-12`}>
+        <div className="col-span-12 lg:col-span-6">
+          <Lines className="t-h2 text-bone" lines={[{ text: 'From first call' }, { text: 'to launch, and after.' }]} />
+          <ol className="mt-[6vh]">
+            {STEPS.map(([t, d], i) => (
+              <li
+                key={t}
+                data-step-index={i}
+                data-shape={`process-${i}`}
+                className={`grid min-h-[70vh] grid-cols-[auto_1fr] content-center gap-x-8 transition-opacity duration-700 ${
+                  active === i ? 'opacity-100' : 'opacity-30'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`t-numeral tabular-nums transition-[-webkit-text-stroke-color] duration-700 ${
+                    active === i ? 'is-on' : ''
+                  }`}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="self-center">
+                  <h3 className="t-h3 text-bone">
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {t}
+                  </h3>
+                  <p className="t-body mt-4 max-w-[28rem] text-mist">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Expertise() {
+  const active = useActive('data-stack-index');
+  return (
+    <section id="expertise" data-chapter="4" data-shape="stack-0" className="relative pb-[12vh] pt-[26vh]">
       <div className={`${container} grid grid-cols-12`}>
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-          <h2 className="t-h2 text-bone" data-reveal>
-            Depth across the stack, not just the surface.
-          </h2>
+          <Lines className="t-h2 text-bone" lines={[{ text: 'Depth across the stack,' }, { text: 'not just the surface.', className: 'text-ash' }]} />
           <p className="t-body mt-8 max-w-[32rem] text-mist" data-reveal="0.1">
             Four disciplines, one team — frontend craft, cloud systems, AI integration, and the tools that keep every release
             shipping smoothly.
           </p>
-          <ol className="mt-24 space-y-20">
+          <ol className="mt-[8vh]">
             {STACK.map((s, i) => (
-              <li key={s.title} data-reveal={i * 0.05}>
-                <h3 className="t-h4 text-bone">{s.title}</h3>
-                <p className="mt-3 max-w-[30rem] text-[16px] font-extralight leading-relaxed text-mist">{s.description}</p>
-                <p className="mt-5 text-[14px] leading-relaxed text-ash">{s.tools.join('  ·  ')}</p>
+              <li
+                key={s.title}
+                data-stack-index={i}
+                data-shape={`stack-${i}`}
+                className={`flex min-h-[60vh] flex-col justify-center transition-opacity duration-700 ${active === i ? 'opacity-100' : 'opacity-30'}`}
+              >
+                <h3 className="t-label text-saffron">{s.title}</h3>
+                <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  {s.tools.map((tool, j) => (
+                    <span key={tool} className="t-h3 text-bone">
+                      {tool}
+                      {j < s.tools.length - 1 && <span className="ml-4 text-iris">/</span>}
+                    </span>
+                  ))}
+                </p>
+                <p className="mt-6 max-w-[30rem] text-[16px] font-light leading-relaxed text-mist">{s.description}</p>
               </li>
             ))}
           </ol>
@@ -381,27 +419,50 @@ export function Expertise() {
 
 export function Philosophy() {
   return (
-    <section id="philosophy" data-chapter="5" className="relative pb-[48vh] pt-[30vh]">
-      <div className={container}>
-        <div className="max-w-[46rem]">
-          <h2 className="t-h2 text-bone" data-reveal>
-            Before the pixels, the ground rules.
-          </h2>
+    <section id="philosophy" data-chapter="5" data-shape="ground" className="relative pb-[24vh] pt-[26vh]">
+      <div className={`${container} grid grid-cols-12`}>
+        <div className="col-span-12 lg:col-span-7">
+          <Lines className="t-h2 text-bone" lines={[{ text: 'Before the pixels,' }, { text: 'the ground rules.' }]} />
           <p className="t-body mt-8 max-w-[32rem] text-mist" data-reveal="0.1">
             Four commitments run underneath everything we build. No exceptions, no fine print, regardless of project size.
           </p>
+          <div className="mt-20 grid gap-x-14 gap-y-4 md:grid-cols-2">
+            {RULES.map(([t, d], i) => (
+              <div key={t} className="border-t border-white/10 py-8" data-reveal={i * 0.06}>
+                <h3 className="t-h4 text-bone">{t}</h3>
+                <p className="mt-4 text-[16px] font-light leading-relaxed text-mist">{d}</p>
+              </div>
+            ))}
+          </div>
+          <Words
+            className="t-h2 mt-[20vh] text-bone"
+            accent={3}
+            text="Great software is not just functional. It’s intuitive, refined, and built to last."
+          />
         </div>
-        <div className="mt-24 grid gap-x-20 gap-y-16 md:grid-cols-2 lg:max-w-[64rem]">
-          {RULES.map(([t, d], i) => (
-            <div key={t} data-reveal={i * 0.06}>
-              <h3 className="t-h4 text-bone">{t}</h3>
-              <p className="mt-4 text-[16px] font-extralight leading-relaxed text-mist">{d}</p>
-            </div>
-          ))}
+      </div>
+    </section>
+  );
+}
+
+export function Faq() {
+  return (
+    <section id="faq" data-chapter="6" data-shape="portal" className="relative pt-[26vh]">
+      <div className={`${container} grid grid-cols-12`}>
+        <div className="col-span-12 lg:col-span-6">
+          <Lines className="t-h2 text-bone" lines={[{ text: 'Questions,' }, { text: 'answered straight.' }]} />
+          <div className="mt-16 border-t border-white/10">
+            {FAQS.map(([q, a]) => (
+              <details key={q} className="group border-b border-white/10">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[19px] text-bone transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <Plus size={16} className="shrink-0 text-ash transition-transform duration-500 ease-out-expo group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[34rem] pb-7 text-[16px] font-light leading-relaxed text-mist">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
-        <p className="t-h3 mt-[22vh] max-w-[44rem] text-bone" data-reveal>
-          Great software is not just functional. It’s intuitive, refined, and <span className="text-saffron">built to last.</span>
-        </p>
       </div>
     </section>
   );
@@ -409,27 +470,19 @@ export function Philosophy() {
 
 export function Footer() {
   return (
-    <footer className="relative z-10 pb-10 pt-24">
-      <div className={`${container} flex flex-col gap-10 md:flex-row md:items-end md:justify-between`}>
-        <div>
-          <div className="flex items-center gap-2.5 text-bone">
-            <LogoMark className="h-5 w-5 text-iris" />
-            <span className="text-[15px]">
-              Touchgrass<span className="text-ash">.devs</span>
-            </span>
-          </div>
-          <p className="mt-4 text-[15px] font-extralight text-mist">Touch grass. Then build something great.</p>
-        </div>
+    <footer className="relative z-10 overflow-hidden pt-24">
+      <div className={`${container} flex flex-col gap-8 md:flex-row md:items-end md:justify-between`}>
+        <p className="text-[15px] font-light text-mist">Touch grass. Then build something great.</p>
         <div className="flex items-center gap-8 text-[14px] text-ash">
           <span>© {new Date().getFullYear()} touchgrass.devs</span>
-          <button
-            type="button"
-            onClick={() => scrollToHash('#top')}
-            className="inline-flex items-center gap-2 transition-colors hover:text-bone"
-          >
+          <button type="button" onClick={() => scrollToHash('#top')} className="inline-flex items-center gap-2 transition-colors hover:text-bone">
             Back to top <ArrowUp size={14} />
           </button>
         </div>
+      </div>
+      <div aria-hidden="true" className="mx-auto mt-10 flex max-w-[1280px] items-end gap-[0.06em] px-6 text-[19.5vw] leading-[0.78] tracking-[-0.05em] text-[#151515] md:px-12 lg:text-[14.5rem]">
+        <LogoMark className="mb-[0.06em] h-[0.62em] w-[0.62em] shrink-0 text-iris/80" />
+        <span className="font-extralight">touchgrass</span>
       </div>
     </footer>
   );

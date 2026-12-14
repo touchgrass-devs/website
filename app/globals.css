@@ -123,3 +123,25 @@ html {
 .btn-iris:hover { background: #9370ff; }
 .btn-iris:active { transform: scale(0.98); }
 :focus-visible { outline: 2px solid #8052ff; outline-offset: 3px; border-radius: 4px; }
+
+/* Masked line reveal: each .line clips its inner span */
+.line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.line > span { display: inline-block; will-change: transform; }
+
+/* Outline numerals (Process) */
+.t-numeral {
+  font-size: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
+  line-height: 0.9;
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.32);
+}
+.t-numeral.is-on { -webkit-text-stroke-color: #ffb829; }
+
+@keyframes scrollcue { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+.animate-scrollcue { animation: scrollcue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scrollcue { animation: none; }
+}
