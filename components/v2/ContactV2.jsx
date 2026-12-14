@@ -46,7 +46,7 @@ export default function ContactV2() {
   };
 
   return (
-    <section id="contact" data-chapter="4" className="relative pb-[16vh] pt-[30vh]">
+    <section id="contact" className="relative pb-[16vh] pt-[24vh]">
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-12 px-6 md:px-12">
         <div className="col-span-12 lg:col-span-6">
           <h2 className="t-h2 text-bone" data-reveal>

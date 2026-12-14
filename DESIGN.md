@@ -8,12 +8,14 @@ One persistent WebGL particle field (`components/v2/ParticleField.jsx`) sits beh
 | # | Section | Shape | Why |
 |---|---|---|---|
 | 01 | Hero | `>_` mark from our logo, extruded; the underscore blinks like a cursor | The brand mark, built from particles |
-| 02 | Services | Four orbiting clusters (sphere shell, lattice cube, neural cloud, torus); the cluster for the service in view grows and the rest dim | One cluster per service |
-| 03 | Stack | Four stacked ring-discs spinning in alternating directions | Layers of the stack |
-| 04 | Ground rules | A meadow of grass blades swaying in wind, recoloured green, pinned to the bottom of the viewport | "Touch grass" |
-| 05 | Contact | A vortex portal (rim plus a spinning inner disc) | The way in |
+| 02 | Manifesto | The mark lets go into a wide, slow-drifting starfield | A breath: "build like it matters, then log off" |
+| 03 | Services | Four orbiting clusters (sphere shell, lattice cube, neural cloud, torus); the cluster for the service in view grows and the rest dim | One cluster per service |
+| 04 | Process | A twisting ribbon in four segments, each with a knot; the segment for the step in view lights up | Discover, Design, Build, Launch & care |
+| 05 | Stack | Four stacked ring-discs spinning in alternating directions | Layers of the stack |
+| 06 | Ground rules | A meadow of grass blades swaying in wind, recoloured green, pinned to the bottom of the viewport | "Touch grass" |
+| 07 | FAQ + Contact | A vortex portal (rim plus a spinning inner disc) | The way in |
 
-About 14% of particles stay ambient dust in every chapter. The pointer pushes nearby particles away and tilts the shapes slightly. A fixed chapter readout (`ChapterHUD`, bottom left, desktop) shows `0N / 05` and the chapter name. It is the page's one numbered system; there are no per-section eyebrows.
+About 14% of particles stay ambient dust in every chapter. The pointer pushes nearby particles away and tilts the shapes slightly. A fixed chapter readout (`ChapterHUD`, bottom right, desktop) shows `0N / 05` and the chapter name. It is the page's one numbered system; there are no per-section eyebrows.
 
 ## Color
 | Token | Value | Role |
@@ -35,7 +37,8 @@ The particle palette is iris 42%, light iris 16%, saffron 15%, verdant 15% and b
 - `.t-body` 1.125rem / 200 / 1.6. `.t-label` 13px / 600 / uppercase / 0.025em, used for nav and form labels only.
 
 ## Layout & shape
-- Max content width 1280px, with 24px side padding on mobile and 48px on desktop. On desktop the copy takes 6 columns, zig-zagging opposite the particle shape (hero, stack and contact copy sit left; services copy sits right). Below 1024px the shape centres in the upper screen at 40% alpha behind the text.
+- Step numbers (`01`–`04`, saffron) appear only in Process, because it's a real sequence.
+- Max content width 1280px, with 24px side padding on mobile and 48px on desktop. On desktop the copy takes 6 columns, zig-zagging opposite the particle shape: hero, process, FAQ and contact copy sit left, while services and stack copy sit right. The manifesto and ground rules span the full width. Below 1024px the shape centres in the upper screen at 40% alpha behind the text.
 - Long scroll with one idea per viewport. Sections open with about 30vh of space so each morph has room.
 - No cards, borders or shadows. Inputs are underline-only. The only pills are the iris button and the project-type toggles.
 
@@ -48,12 +51,13 @@ The particle palette is iris 42%, light iris 16%, saffron 15%, verdant 15% and b
 - Performance: 18k particles on desktop, 9k under 768px. DPR is capped at 1.75 and rendering pauses on hidden tabs.
 
 ## Components (`components/v2/`)
-`Page` (composition) · `ParticleField` · `ChapterHUD` · `Nav` (transparent; its iris CTA only fades in after the hero so two filled buttons never share a view) · `Sections` (Hero, Services, Expertise, Philosophy, Footer) · `ContactV2`.
+`Page` (composition) · `ParticleField` · `ChapterHUD` · `Nav` (transparent; its iris CTA only fades in after the hero so two filled buttons never share a view) · `Sections` (Hero, Manifesto, Services, Process, Expertise, Philosophy, Faq, Footer) · `ContactV2`.
 
 ## Open questions / not yet done
 - PRODUCT.md (impeccable `init`) hasn't been written yet, because the user asked to build the skeleton first.
 - Bloom/post-processing, custom section transitions and per-chapter camera moves aren't built yet.
 - Contact email `team@touchgrassdevs.foo` is still a placeholder.
+- The new copy (Manifesto, Process, FAQ) was written by Claude for the skeleton. The FAQ makes business promises the user should confirm: the client owns the code and accounts once the project is paid, quotes come after the first call, and pricing is milestone-based.
 
 ## Archive: v1 (light) system
 Light `#f5f5f7` canvas with white rounded cards, Plus Jakarta Sans, a `grass-accent #2e4a3f` green and a gold `#c4a265` accent. Its tokens are still in `tailwind.config.js` and its components are in `components/*.jsx`, unused by the v2 page.

@@ -9,13 +9,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 // carries a target position for each chapter (5 shapes) and the shader blends
 // between them as the page scrolls, with a staggered scatter mid-transition.
 //   0 Hero        the ">_" mark from our logo, extruded into a cloud
-//   1 Services    four orbiting clusters, one per service
-//   2 Expertise   four stacked, spinning layers of the stack
-//   3 Philosophy  a meadow of swaying grass blades (the "touch grass" chapter)
-//   4 Contact     a vortex portal
+//   1 Manifesto   the mark lets go: a wide, slow-drifting starfield
+//   2 Services    four orbiting clusters, one per service
+//   3 Process     a twisting ribbon in four segments, one per step
+//   4 Expertise   four stacked, spinning layers of the stack
+//   5 Philosophy  a meadow of swaying grass blades (the "touch grass" chapter)
+//   6 FAQ+Contact a vortex portal
 // A share of particles stays ambient dust in every chapter.
 
-const CHAPTERS = 5;
+const CHAPTERS = 7;
 const PALETTE = [
   ['#8052ff', 0.42], // electric iris
   ['#b9a2ff', 0.16], // iris light
@@ -139,14 +141,35 @@ function buildGeometry(count) {
       ly = (0.6 + 0.16 * Math.cos(v)) * Math.sin(u);
       lz = 0.16 * Math.sin(v);
     }
-    P[1].set([cx + lx, ly, cz + lz], i3);
+    P[2].set([cx + lx, ly, cz + lz], i3);
+
+    // 1 · open starfield, wide and shallow
+    P[1].set([rand(-7.5, 7.5), rand(-3.9, 3.9), rand(-5, 0.8)], i3);
+
+    // 3 · process ribbon: a helix along x, split into 4 segments (one per step),
+    // a knot of particles at the centre of each segment
+    {
+      const s01 = (gi + Math.random()) / 4;
+      const node = Math.random() < 0.3;
+      const sc = node ? (gi + 0.5) / 4 : s01;
+      const a = sc * Math.PI * 2 * 1.5;
+      const hx = (sc - 0.5) * 5.2;
+      const R = 0.7;
+      if (node) {
+        const nd = randDir();
+        P[3].set([hx + nd[0] * 0.2, Math.sin(a) * R + nd[1] * 0.2, Math.cos(a) * R + nd[2] * 0.2], i3);
+      } else {
+        const band = rand(-0.12, 0.12);
+        P[3].set([hx + gauss() * 0.02, Math.sin(a) * (R + band), Math.cos(a) * (R + band)], i3);
+      }
+    }
 
     // 2 · four stacked layers, each a set of concentric rings
     const layer = i % 4;
     const ring = 1 + ((Math.random() * 6) | 0);
     const rr = (ring / 6) * 2.0;
     const ta = rand(0, Math.PI * 2);
-    P[2].set([Math.cos(ta) * rr, 1.35 - layer * 0.9 + rand(-0.02, 0.02), Math.sin(ta) * rr], i3);
+    P[4].set([Math.cos(ta) * rr, 1.35 - layer * 0.9 + rand(-0.02, 0.02), Math.sin(ta) * rr], i3);
 
     // 3 · meadow: blades on a jittered grid, particles along each blade
     const bx = rand(-5.2, 5.2);
@@ -154,21 +177,21 @@ function buildGeometry(count) {
     const h = rand(0.45, 1.25) * (1 - Math.abs(bx) / 9);
     const t = Math.pow(Math.random(), 0.8);
     const lean = rand(-0.25, 0.25);
-    P[3].set([bx + lean * t * t, -1.7 + t * h, bz], i3);
+    P[5].set([bx + lean * t * t, -1.7 + t * h, bz], i3);
 
     // 4 · portal: bright rim plus an inner vortex disc
     if (Math.random() < 0.55) {
       const u = rand(0, Math.PI * 2);
       const v = rand(0, Math.PI * 2);
       const R = 1.9 + gauss() * 0.04;
-      P[4].set([(R + 0.1 * Math.cos(v)) * Math.cos(u), (R + 0.1 * Math.cos(v)) * Math.sin(u), 0.1 * Math.sin(v)], i3);
+      P[6].set([(R + 0.1 * Math.cos(v)) * Math.cos(u), (R + 0.1 * Math.cos(v)) * Math.sin(u), 0.1 * Math.sin(v)], i3);
     } else {
       const u = rand(0, Math.PI * 2);
       const r = Math.pow(Math.random(), 0.6) * 1.75;
-      P[4].set([Math.cos(u) * r, Math.sin(u) * r, gauss() * 0.06 - (1.75 - r) * 0.4], i3);
+      P[6].set([Math.cos(u) * r, Math.sin(u) * r, gauss() * 0.06 - (1.75 - r) * 0.4], i3);
     }
 
-    group.set([gi, P[3][i3 + 1] > -1.7 ? t : 0, isCursor], i3);
+    group.set([gi, t, isCursor], i3);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -182,12 +205,13 @@ function buildGeometry(count) {
 }
 
 const vertexShader = /* glsl */ `
-  attribute vec3 aP0; attribute vec3 aP1; attribute vec3 aP2; attribute vec3 aP3; attribute vec3 aP4;
+  attribute vec3 aP0; attribute vec3 aP1; attribute vec3 aP2; attribute vec3 aP3;
+  attribute vec3 aP4; attribute vec3 aP5; attribute vec3 aP6;
   attribute vec3 aDir; attribute vec4 aMeta; attribute vec3 aGroup; attribute vec3 aColor;
   uniform float uProgress, uTime, uIntro, uFocus, uSize, uPixelRatio, uAlpha;
   uniform vec2 uMouse, uTilt;
-  uniform vec3 uOffsets[5];
-  uniform float uScales[5];
+  uniform vec3 uOffsets[7];
+  uniform float uScales[7];
   uniform vec3 uGrass;
   varying vec3 vColor; varying float vAlpha; varying float vRot; varying float vFill;
 
@@ -195,35 +219,39 @@ const vertexShader = /* glsl */ `
   mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
   mat3 rotZ(float a){ float c=cos(a), s=sin(a); return mat3(c,s,0., -s,c,0., 0.,0.,1.); }
 
+  float k; float fs;
+  float wt(float i){ return (1.-fs)*step(abs(i-k),.5) + fs*step(abs(i-k-1.),.5); }
+
   void main(){
     float d = aMeta.x;
-    float k = min(floor(uProgress), 4.0);
-    float f = uProgress >= 4.0 ? 0.0 : uProgress - k;
-    float fs = smoothstep(d * 0.45, d * 0.45 + 0.55, f);
-    float w0 = (1.-fs)*step(abs(0.-k),.5) + fs*step(abs(0.-k-1.),.5);
-    float w1 = (1.-fs)*step(abs(1.-k),.5) + fs*step(abs(1.-k-1.),.5);
-    float w2 = (1.-fs)*step(abs(2.-k),.5) + fs*step(abs(2.-k-1.),.5);
-    float w3 = (1.-fs)*step(abs(3.-k),.5) + fs*step(abs(3.-k-1.),.5);
-    float w4 = (1.-fs)*step(abs(4.-k),.5) + fs*step(abs(4.-k-1.),.5);
+    k = min(floor(uProgress), 6.0);
+    float f = uProgress >= 6.0 ? 0.0 : uProgress - k;
+    fs = smoothstep(d * 0.45, d * 0.45 + 0.55, f);
+    float w0 = wt(0.), w1 = wt(1.), w2 = wt(2.), w3 = wt(3.), w4 = wt(4.), w5 = wt(5.), w6 = wt(6.);
 
     mat3 tilt = rotX(uTilt.y) * rotY(uTilt.x);
+    float g = aGroup.x;
 
     vec3 p0 = tilt * rotY(sin(uTime * 0.25) * 0.22) * aP0;
-    vec3 p1 = tilt * rotX(0.38) * rotY(uTime * 0.09) * aP1;
-    float layer = aGroup.x;
-    vec3 p2 = tilt * rotX(0.5) * rotY(uTime * (0.1 + layer * 0.035) * (mod(layer, 2.) < .5 ? 1. : -1.)) * aP2;
-    vec3 p3 = aP3;
+    vec3 p1 = aP1;
+    p1.y += sin(uTime * 0.18 + aDir.x * 6.0) * 0.12;
+    p1.x += cos(uTime * 0.12 + aDir.y * 6.0) * 0.12;
+    vec3 p2 = tilt * rotX(0.38) * rotY(uTime * 0.09) * aP2;
+    vec3 p3 = tilt * rotY(-0.35) * rotX(uTime * 0.22) * aP3;
+    vec3 p4 = tilt * rotX(0.5) * rotY(uTime * (0.1 + g * 0.035) * (mod(g, 2.) < .5 ? 1. : -1.)) * aP4;
+    vec3 p5 = aP5;
     float sway = aGroup.y * aGroup.y;
-    p3.x += (sin(uTime * 1.1 + aP3.x * 0.7 + aP3.z * 0.45) * 0.16 + sin(uTime * 2.3 + aP3.x * 1.9) * 0.04) * sway;
-    vec3 p4 = aP4;
-    float rr = length(p4.xy);
-    p4 = tilt * rotZ(uTime * (0.08 + 0.35 / (rr + 0.6))) * p4;
+    p5.x += (sin(uTime * 1.1 + aP5.x * 0.7 + aP5.z * 0.45) * 0.16 + sin(uTime * 2.3 + aP5.x * 1.9) * 0.04) * sway;
+    float rr = length(aP6.xy);
+    vec3 p6 = tilt * rotZ(uTime * (0.08 + 0.35 / (rr + 0.6))) * aP6;
 
     vec3 pos = (p0 * uScales[0] + uOffsets[0]) * w0
              + (p1 * uScales[1] + uOffsets[1]) * w1
              + (p2 * uScales[2] + uOffsets[2]) * w2
              + (p3 * uScales[3] + uOffsets[3]) * w3
-             + (p4 * uScales[4] + uOffsets[4]) * w4;
+             + (p4 * uScales[4] + uOffsets[4]) * w4
+             + (p5 * uScales[5] + uOffsets[5]) * w5
+             + (p6 * uScales[6] + uOffsets[6]) * w6;
 
     float scatter = sin(fs * 3.14159);
     pos += aDir * scatter * (0.8 + d * 1.1);
@@ -240,15 +268,17 @@ const vertexShader = /* glsl */ `
     vec4 mv = viewMatrix * world;
     gl_Position = projectionMatrix * mv;
 
-    float isFocus = w1 * step(abs(aGroup.x - uFocus), 0.5);
-    float dimmed = w1 - isFocus;
-    float ambient = step(4.5, aGroup.x);
-    gl_PointSize = aMeta.y * uSize * uPixelRatio / -mv.z * (1.0 + isFocus * 0.55 - dimmed * 0.2 - ambient * 0.2);
+    // Services (2) and Process (3) both light the group that matches uFocus.
+    float focusable = w2 + w3;
+    float isFocus = focusable * step(abs(g - uFocus), 0.5);
+    float dimmed = focusable - isFocus;
+    float ambient = step(4.5, g);
+    gl_PointSize = aMeta.y * uSize * uPixelRatio / -mv.z * (1.0 + isFocus * 0.55 - dimmed * 0.2 - ambient * 0.2 + w1 * 0.1);
 
-    vec3 c = mix(aColor, uGrass, w3 * (0.35 + aGroup.y * 0.5) * step(aGroup.x, 4.));
+    vec3 c = mix(aColor, uGrass, w5 * (0.35 + aGroup.y * 0.5) * (1.0 - ambient));
     vColor = mix(c, vec3(1.0), isFocus * 0.12);
     float blink = aGroup.z * w0 * step(0.5, fract(uTime * 0.85));
-    vAlpha = uAlpha * (1.0 - ambient * 0.5) * (1.0 - dimmed * 0.6) * (1.0 - blink * 0.85) * (0.25 + 0.75 * intro);
+    vAlpha = uAlpha * (1.0 - ambient * 0.5) * (1.0 - dimmed * 0.6) * (1.0 - blink * 0.85) * (1.0 - w1 * 0.1) * (0.25 + 0.75 * intro);
     vRot = aMeta.z + uTime * 0.25 * (d - 0.5);
     vFill = aMeta.w;
   }
@@ -339,30 +369,34 @@ export default function ParticleField() {
       halfW = halfH * camera.aspect;
       const o = uniforms.uOffsets.value;
       const s = uniforms.uScales.value;
+      // Chapter order: 0 mark, 1 starfield, 2 services, 3 process, 4 stack, 5 meadow, 6 portal
+      const fitW = (span) => Math.min(1, (halfW * span) / 2.4);
       if (w >= 1024) {
         const side = halfW * 0.46;
         o[0].set(side, -0.05, 0);
-        o[1].set(-side, 0, 0);
-        o[2].set(side, 0, 0);
-        o[3].set(0, -0.2, 0);
-        o[4].set(side, 0, 0);
-        const fit = Math.min(1, (halfW * 0.85) / 2.4);
-        [0, 1, 2, 4].forEach((k) => (s[k] = fit));
-        s[1] = fit * 0.86;
-        s[3] = Math.max(1, (halfW * 2) / 10);
-        o[3].set(0, -halfH + 1.7 * s[3] - 0.15, 0);
+        o[1].set(0, 0, 0);
+        o[2].set(-side, 0, 0);
+        o[3].set(side, 0, 0);
+        o[4].set(-side, 0, 0);
+        o[6].set(side, 0, 0);
+        const fit = fitW(0.85);
+        [0, 2, 4, 6].forEach((k) => (s[k] = fit));
+        s[1] = Math.max(1, halfW / 7.5);
+        s[2] = fit * 0.86;
+        s[3] = Math.min(1, (halfW * 0.78) / 3.2);
+        s[5] = Math.max(1, (halfW * 2) / 10);
+        o[5].set(0, -halfH + 1.7 * s[5] - 0.15, 0);
         uniforms.uAlpha.value = 1;
       } else {
         const up = halfH * 0.32;
-        o[0].set(0, up, 0);
-        o[1].set(0, up, 0);
-        o[2].set(0, up, 0);
-        o[3].set(0, -0.4, 0);
-        o[4].set(0, up, 0);
-        const fit = Math.min(0.85, (halfW * 0.9) / 2.4);
-        [0, 1, 2, 4].forEach((k) => (s[k] = fit));
-        s[3] = Math.max(0.6, (halfW * 2) / 9);
-        o[3].set(0, -halfH + 1.7 * s[3] - 0.15, 0);
+        [0, 2, 3, 4, 6].forEach((k) => o[k].set(0, up, 0));
+        o[1].set(0, 0, 0);
+        const fit = Math.min(0.85, fitW(0.9));
+        [0, 2, 4, 6].forEach((k) => (s[k] = fit));
+        s[1] = 1;
+        s[3] = Math.min(0.85, (halfW * 0.8) / 3.2);
+        s[5] = Math.max(0.6, (halfW * 2) / 9);
+        o[5].set(0, -halfH + 1.7 * s[5] - 0.15, 0);
         uniforms.uAlpha.value = 0.4;
       }
     };
@@ -386,14 +420,14 @@ export default function ParticleField() {
         },
       })
     );
-    const services = Array.from(document.querySelectorAll('[data-service-index]'));
+    const services = Array.from(document.querySelectorAll('[data-focus-index]'));
     const focusTriggers = services.map((el) =>
       ScrollTrigger.create({
         trigger: el,
         start: 'top 60%',
         end: 'bottom 60%',
         onToggle: (self) => {
-          if (self.isActive) uniforms.uFocus.value = Number(el.dataset.serviceIndex);
+          if (self.isActive) uniforms.uFocus.value = Number(el.dataset.focusIndex);
         },
       })
     );

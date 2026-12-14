@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUp } from '@phosphor-icons/react';
+import { ArrowDown, ArrowUp, Plus } from '@phosphor-icons/react';
 import { LogoMark, scrollToHash } from './Nav';
 
 const SERVICES = [
@@ -74,6 +74,52 @@ const STACK = [
     description: 'Version control, design handoff, and deployment pipelines that keep every release smooth.',
     tools: ['Git', 'GitHub', 'Figma', 'Vercel', 'Netlify'],
   },
+];
+
+const STEPS = [
+  [
+    'Discover',
+    'A call to understand the business behind the brief: who it’s for, what it has to do, and what success looks like. You leave with a clear scope and a milestone-based quote.',
+  ],
+  [
+    'Design',
+    'Layout, type, motion and interaction, designed and reviewed with you before any production code is written. Nothing gets built on a guess.',
+  ],
+  [
+    'Build',
+    'Clean, tested code shipped in milestones you can click through on a live preview. You see progress as it happens, not in one reveal at the end.',
+  ],
+  [
+    'Launch & care',
+    'Deployment, performance tuning and analytics on launch day, then ongoing support so the product keeps up as you grow.',
+  ],
+];
+
+const FAQS = [
+  [
+    'How much does a project cost?',
+    'It depends on scope, so we quote each project after the first call. Pricing is milestone-based: you pay for defined pieces of work as they’re delivered, with no hidden markups.',
+  ],
+  [
+    'How long does it take?',
+    'Also scope-dependent. Your quote comes with a timeline broken into milestones, and if something will take longer than planned, you hear it from us first.',
+  ],
+  [
+    'Who owns the code?',
+    'You do. Once the project is paid, the code, designs and accounts are yours, and we hand over the repository and the keys.',
+  ],
+  [
+    'Can you work with our existing site or team?',
+    'Yes. We can modernize what you already have, extend an existing codebase, or work alongside your in-house developers.',
+  ],
+  [
+    'What happens after launch?',
+    'As much or as little as you need: performance work, new features, bug fixes and monitoring, on an ongoing basis.',
+  ],
+  [
+    'What do you need from us to start?',
+    'A few lines on what you’re building and roughly when you need it. The form below is enough.',
+  ],
 ];
 
 const RULES = [
@@ -160,6 +206,99 @@ export function Hero() {
   );
 }
 
+export function Manifesto() {
+  return (
+    <section id="manifesto" data-chapter="1" className="relative flex min-h-[120svh] items-center py-[20vh]">
+      <div className={container}>
+        <p className="t-h2 max-w-[60rem] text-bone" data-reveal>
+          We’re four developers who build like it matters, <span className="text-ash">then log off.</span>
+        </p>
+        <div className="mt-16 grid gap-10 md:grid-cols-2 lg:max-w-[64rem]">
+          <p className="t-body text-mist" data-reveal="0.1">
+            You talk directly to the people writing your code. No account managers, no hand-offs, no game of telephone between
+            your idea and what goes live.
+          </p>
+          <p className="t-body text-mist" data-reveal="0.18">
+            Logging off is part of the process. Rested people catch the bugs that tired people ship, and fresh eyes are how
+            good work becomes great work.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Process() {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-step-index]');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) setActive(Number(en.target.dataset.stepIndex));
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section id="process" data-chapter="3" className="relative pt-[30vh]">
+      <div className={`${container} grid grid-cols-12`}>
+        <div className="col-span-12 lg:col-span-6">
+          <h2 className="t-h2 text-bone" data-reveal>
+            From first call to launch, and after.
+          </h2>
+          <ol className="mt-[8vh]">
+            {STEPS.map(([t, d], i) => (
+              <li
+                key={t}
+                data-step-index={i}
+                data-focus-index={i}
+                className={`flex min-h-[60vh] flex-col justify-center transition-opacity duration-700 ${
+                  active === i ? 'opacity-100' : 'opacity-30'
+                }`}
+              >
+                <span className="t-label tabular-nums text-saffron">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="t-h3 mt-4 text-bone">{t}</h3>
+                <p className="t-body mt-5 max-w-[32rem] text-mist">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Faq() {
+  return (
+    <section id="faq" data-chapter="6" className="relative pt-[30vh]">
+      <div className={`${container} grid grid-cols-12`}>
+        <div className="col-span-12 lg:col-span-6">
+          <h2 className="t-h2 text-bone" data-reveal>
+            Questions, answered straight.
+          </h2>
+          <div className="mt-16 border-t border-white/10">
+            {FAQS.map(([q, a]) => (
+              <details key={q} className="group border-b border-white/10">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[19px] text-bone transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <Plus size={16} className="shrink-0 text-ash transition-transform duration-500 ease-out-expo group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[34rem] pb-7 text-[16px] font-extralight leading-relaxed text-mist">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Services() {
   const [active, setActive] = useState(0);
 
@@ -178,7 +317,7 @@ export function Services() {
   }, []);
 
   return (
-    <section id="services" data-chapter="1" className="relative pt-[30vh]">
+    <section id="services" data-chapter="2" className="relative pt-[30vh]">
       <div className={`${container} grid grid-cols-12`}>
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">
           <h2 className="t-h2 text-bone" data-reveal>
@@ -189,6 +328,7 @@ export function Services() {
               <article
                 key={s.title}
                 data-service-index={i}
+                data-focus-index={i}
                 className={`flex min-h-[80vh] flex-col justify-center py-16 transition-opacity duration-700 lg:min-h-[90vh] ${
                   active === i ? 'opacity-100' : 'opacity-30'
                 }`}
@@ -214,9 +354,9 @@ export function Services() {
 
 export function Expertise() {
   return (
-    <section id="expertise" data-chapter="2" className="relative pb-[20vh] pt-[30vh]">
+    <section id="expertise" data-chapter="4" className="relative pb-[20vh] pt-[30vh]">
       <div className={`${container} grid grid-cols-12`}>
-        <div className="col-span-12 lg:col-span-6">
+        <div className="col-span-12 lg:col-span-6 lg:col-start-7">
           <h2 className="t-h2 text-bone" data-reveal>
             Depth across the stack, not just the surface.
           </h2>
@@ -241,7 +381,7 @@ export function Expertise() {
 
 export function Philosophy() {
   return (
-    <section id="philosophy" data-chapter="3" className="relative pb-[48vh] pt-[30vh]">
+    <section id="philosophy" data-chapter="5" className="relative pb-[48vh] pt-[30vh]">
       <div className={container}>
         <div className="max-w-[46rem]">
           <h2 className="t-h2 text-bone" data-reveal>

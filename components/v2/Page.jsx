@@ -3,7 +3,7 @@
 import ParticleField from './ParticleField';
 import ChapterHUD from './ChapterHUD';
 import ContactV2 from './ContactV2';
-import { Hero, Services, Expertise, Philosophy, Footer, useReveal } from './Sections';
+import { Hero, Manifesto, Services, Process, Expertise, Philosophy, Faq, Footer, useReveal } from './Sections';
 
 export default function Page() {
   useReveal();
@@ -13,9 +13,12 @@ export default function Page() {
       <ChapterHUD />
       <main className="relative z-10">
         <Hero />
+        <Manifesto />
         <Services />
+        <Process />
         <Expertise />
         <Philosophy />
+        <Faq />
         <ContactV2 />
       </main>
       <Footer />

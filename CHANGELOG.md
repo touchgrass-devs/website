@@ -3,6 +3,7 @@
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
 ## 2026-12-14
+- Added three new sections with new copy (the skeleton previously reused only existing copy): **Manifesto** (four developers, direct access, "then log off"), **Process** (Discover, Design, Build, Launch & care) and **FAQ** (cost, timeline, code ownership, existing teams, after launch, getting started). The particle field grew from 5 to 7 chapters: a starfield for Manifesto and a four-segment ribbon for Process, while the portal moved to FAQ + Contact. Nav gained a Process link, and the chapter HUD moved to the bottom right.
 - **v2 skeleton (branch `claude/project-thread-70tedw`)** from reference `misc/designs/DESIGN_1.md`: pure-black site with one Three.js particle field that morphs per chapter (`>_` mark → service clusters → stack layers → grass meadow → portal). New dark tokens and Hanken Grotesk replace the light v1 system; new components live in `components/v2/`, and the old ones are left untouched and unused.
 - Contact form now shows an honest error on a failed send instead of a fake success.
 - Rewrote `CLAUDE.md` for the new workflow: reference-driven builds (Refero, Godly, 21st.dev), `impeccable` as master design skill plus `gsap`/`threejs`, Playwright previews. `notes.md` is now archive-only; blueprint no longer source of truth.

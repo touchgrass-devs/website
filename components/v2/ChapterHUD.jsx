@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const NAMES = ['The mark', 'Services', 'The stack', 'Ground rules', 'Contact'];
+const NAMES = ['The mark', 'Manifesto', 'Services', 'Process', 'The stack', 'Ground rules', 'Let’s talk'];
 
 // Fixed chapter readout, synced to the particle field's current shape.
 export default function ChapterHUD() {
@@ -15,7 +15,7 @@ export default function ChapterHUD() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed bottom-8 left-12 z-30 hidden items-center gap-4 md:flex">
+    <div aria-hidden="true" className="pointer-events-none fixed bottom-8 right-12 z-30 hidden items-center gap-4 md:flex">
       <span className="t-label tabular-nums text-bone">
         {String(chapter + 1).padStart(2, '0')}
         <span className="text-ash"> / {String(NAMES.length).padStart(2, '0')}</span>
