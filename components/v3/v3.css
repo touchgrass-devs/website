@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design 3, "The Plot". Tokens from misc/designs/DESIGN_2.md; see DESIGN.md › Design 3. */
+:root {
+  --graphite: #151515;
+  --charcoal: #303030;
+  --steel: #505050;
+  --silver: #a4a4a4;
+  --fog: #eeeeee;
+  --plaster: #f7f7f7;
+  --violet: #8e44ec;
+  --blue: #59b5f8;
+  --green: #3bbb96;
+  --green-text: #1f8f6f; /* green darkened to pass 3:1 for large text on white */
+  --lavender: #e8c7ff;
+  --lavender-cream: #f5e6ff;
+  --sky: #c3eefe;
+  --peach: #fcdac4;
+  --peach-cream: #fef1e9;
+  --mint: #d4f2e9;
+  --mint-cream: #e8f8f3;
+}
+
+html:has(body.v3) {
+  background: #fff;
+  color-scheme: light;
+}
+body.v3 {
+  background: #fff;
+  color: var(--graphite);
+  font-family: var(--font-copy), system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.v3 ::selection { background: var(--lavender); color: var(--graphite); }
+.v3 ::-webkit-scrollbar { width: 10px; }
+.v3 ::-webkit-scrollbar-track { background: #fff; }
+.v3 ::-webkit-scrollbar-thumb { background: var(--fog); border: 2px solid #fff; border-radius: 9999px; }
+.v3 ::-webkit-scrollbar-thumb:hover { background: var(--silver); }
+.v3 :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+
+/* Type: Inter Tight headings at -0.025em, Inter copy. Nothing above 56px or below 14px. */
+.v3 .t-display, .v3 .t-h1, .v3 .t-h2, .v3 .t-h3 { font-family: var(--font-head), sans-serif; letter-spacing: -0.025em; text-wrap: balance; }
+.v3 .t-display { font-size: clamp(2.5rem, 1.6rem + 3.2vw, 3.5rem); line-height: 1.1; font-weight: 700; }
+.v3 .t-h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.5rem); line-height: 1.14; font-weight: 700; }
+.v3 .t-h2 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem); line-height: 1.33; font-weight: 700; }
+.v3 .t-h3 { font-size: 1.375rem; line-height: 1.38; font-weight: 500; }
+.v3 .t-body { font-size: 1.125rem; line-height: 1.56; }
+.v3 .t-sm { font-size: 1rem; line-height: 1.5; }
+.v3 .t-cap { font-size: 0.875rem; line-height: 1.43; }
+
+/* Buttons: 8px radius, 12/24 padding, flat. */
+.v3 .btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 8px; padding: 12px 24px; font-size: 1rem; line-height: 1.4; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.v3 .btn-primary { background: var(--graphite); color: #fff; font-weight: 700; }
+.v3 .btn-primary:hover { background: var(--charcoal); }
+.v3 .btn-secondary { border: 1.5px solid var(--graphite); color: var(--graphite); font-weight: 600; padding: 10.5px 22.5px; }
+.v3 .btn-secondary:hover { background: var(--plaster); }
+
+.v3 .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.v3 .link:hover { text-decoration-thickness: 2px; }
+
+/* Masked line rise for the hero headline. */
+.v3 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.v3 .line > span { display: inline-block; }

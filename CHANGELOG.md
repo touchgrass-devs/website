@@ -2,6 +2,9 @@
 
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
+## 2026-12-15
+- **Design 3, "The Plot" (branch `claude/design-v3`, route `/v3`), first batch: nav, hero, Services.** Light theme from `misc/designs/DESIGN_2.md`. One Three.js isometric diorama: a 6x6 lawn whose ink-outlined blocks rebuild into four developers, a browser, a dashboard, an AI spark and a shield as you scroll. v2 moved to the `app/(v2)` route group, unchanged, still at `/`.
+
 ## 2026-12-14
 - **Core visual swap: particles → soft 3D sculptures.** `VoxelScene` (150 rounded satin voxels with a wavy liquid fill) replaces `ParticleField`. Sculptures reassemble from the ground up on every section *and* subsection (21 shapes), and drift across the page between chapter anchors as you scroll. Sections got art direction: masked line reveals, scroll-scrubbed word lighting, outline step numerals, a typographic tool wall, hairline item rows, a hero meta strip with a scroll cue, and an oversized footer wordmark.
 - Added three new sections with new copy (the skeleton previously reused only existing copy): **Manifesto** (four developers, direct access, "then log off"), **Process** (Discover, Design, Build, Launch & care) and **FAQ** (cost, timeline, code ownership, existing teams, after launch, getting started). The particle field grew from 5 to 7 chapters: a starfield for Manifesto and a four-segment ribbon for Process, while the portal moved to FAQ + Contact. Nav gained a Process link, and the chapter HUD moved to the bottom right.

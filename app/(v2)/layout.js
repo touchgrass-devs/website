@@ -1,7 +1,7 @@
 import { Hanken_Grotesk } from 'next/font/google';
 import Nav from '@/components/v2/Nav';
 import SmoothScroll from '@/components/SmoothScroll';
-import './globals.css';
+import '../globals.css';
 
 const hanken = Hanken_Grotesk({
   subsets: ['latin'],

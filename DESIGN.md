@@ -70,3 +70,30 @@ A fixed chapter readout (`ChapterHUD`, bottom right, desktop) shows `0N / 07`.
 
 ## Archive: v1 (light) system
 Light `#f5f5f7` canvas with white rounded cards, Plus Jakarta Sans, a `grass-accent #2e4a3f` green and a gold `#c4a265` accent. Its tokens are still in `tailwind.config.js` and its components are in `components/*.jsx`, unused by the v2 page.
+
+
+---
+
+# Design 3 — "The Plot" (variant, `/v3`, branch `claude/design-v3`)
+A second direction to compare against v2. Code: `components/v3/`, `app/(v3)/v3/` (own root layout). Theme source: `misc/designs/DESIGN_2.md` (light, editorial). Only the theme is borrowed; the concept is ours.
+
+**Concept.** One fixed orthographic, true-isometric Three.js scene (`PlotScene.jsx`): a 6x6 square of lawn on a white paper slab. Everything is axis-aligned boxes with flat face shading (top = colour, sides mixed 9–30% toward graphite) and ink edges drawn in the fragment shader, so creases and silhouettes get one constant line width (about 1.4px). Each `[data-scene]` element owns the plot while it crosses 55% of the viewport. On a change, blocks fly bottom-up to their new slots (expo.out, 14ms stagger) and surplus blocks sink into the lawn. Pointer sway is a few degrees of yaw. Rendering only happens when something changed. Reduced motion means instant swaps and no sway.
+
+| Scene | Built from blocks |
+|---|---|
+| hero | 4 developers (pastel bodies, white heads, graphite visors) around a workbench with a laptop |
+| web | standing browser window, violet hero band, lavender cards, one developer |
+| apps | dashboard lying on the lawn, bar chart, KPI tiles |
+| ai | voxel spark on a plinth, stacked documents |
+| support | voxel shield with a check, toolbox, two developers |
+Grass tufts sit in every scene.
+
+**Layout.** Desktop: text in the left 46%, plot origin at 72% x / 60% y, view height 11.5 units. Mobile: plot centred at 26% from the top, 13.5 units wide; each service gets a 56svh window where the plot shows, and text blocks carry a white background so the plot slides under them.
+
+**Tokens.** Graphite `#151515` text and primary buttons, steel `#505050` secondary text, fog `#eeeeee` hairlines, plaster `#f7f7f7` hover. Accents are violet `#8e44ec`, blue `#59b5f8` and green `#3bbb96`, with one voice per section: hero green, Services violet, Process blue (planned). Hero green text uses `#1f8f6f` to reach 3:1 contrast. Pastels: lavender, sky, peach and mint washes and creams. The 3D uses raw hex values (colour management off).
+**Type.** Inter Tight 700/500 for headings at -0.025em (`t-display` 56px max, `t-h1` 40, `t-h2` 28, `t-h3` 22), Inter 500/600/700 for copy (`t-body` 18/1.56, `t-sm` 16/1.5, `t-cap` 14). Nothing above 56px or below 14px. (Don't name classes `h-*`: they collide with Tailwind height utilities.)
+**Shape.** Buttons have an 8px radius and 12/24 padding, flat, with no shadows anywhere. Cards will use 12px. Hairline rows replace cards in Services. The logo mark is an isometric block icon in the same ink style.
+**Motion.** The hero headline rises in masked lines and the rest fades up 18px once. The 3D rebuild is the main moment.
+
+**Copy.** The hero headline "Build like it matters. Then touch grass." and its subline are adapted from existing copy (the manifesto line and the meta description). The service copy is verbatim.
+**Next batches:** Manifesto, a Process charcoal band (sketch mode: fills turn to band colour and ink turns white), Stack as an exploded layer cake, Ground rules as pastel cards, FAQ and Contact (blocks tidy away, grass grows back), and a footer.
