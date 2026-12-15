@@ -65,3 +65,61 @@ body.v3 {
 /* Masked line rise for the hero headline. */
 .v3 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .v3 .line > span { display: inline-block; }
+
+/* ---- Life layer: paper, mood-board pastels, hand-drawn marks ---- */
+
+/* Paper grain over everything, so white never reads as screen glare. */
+body.v3::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Sketchbook dot grid behind the hero and manifesto (desktop), fading out downwards. */
+@media (min-width: 1024px) {
+  .v3 .dotgrid {
+    background-image: radial-gradient(circle, #e4e4e4 1px, transparent 1.3px);
+    background-size: 24px 24px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+}
+
+/* Pastel pairs: cream surface + wash border, never crossed. */
+.v3 .wash-lavender { background: var(--lavender-cream); border-color: var(--lavender); }
+.v3 .wash-sky { background: #fff; border-color: var(--sky); }
+.v3 .wash-peach { background: var(--peach-cream); border-color: var(--peach); }
+.v3 .wash-mint { background: var(--mint-cream); border-color: var(--mint); }
+
+.v3 .tag { display: inline-flex; align-items: center; gap: 6px; border-width: 2px; border-radius: 8px; padding: 4px 10px; font-size: 0.875rem; font-weight: 600; line-height: 1.43; }
+
+/* Mood-board cards sit a little crooked and straighten when you reach for them. */
+.v3 .pinned { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (min-width: 1024px) {
+  .v3 .pinned { transform: rotate(var(--tilt, 0deg)); }
+  .v3 .pinned:hover { transform: rotate(0deg) translateY(-3px); }
+}
+
+/* Marker highlight drawn behind a phrase. */
+.v3 .marker { position: relative; white-space: nowrap; z-index: 0; }
+.v3 .marker > svg { position: absolute; left: -0.18em; right: -0.18em; top: 0.12em; width: calc(100% + 0.36em); height: 0.95em; z-index: -1; overflow: visible; }
+
+/* Hand-drawn underline / circle sit on top of their word. */
+.v3 .scribble { position: relative; white-space: nowrap; }
+.v3 .scribble > svg { position: absolute; left: -2%; width: 104%; overflow: visible; pointer-events: none; }
+
+/* Charcoal workshop band. */
+.v3 .band { background: var(--graphite); color: #fff; }
+.v3 .band-card { background: #fff; color: var(--graphite); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.v3 .btn-chroma { border: 1.5px solid var(--blue); color: var(--blue); font-weight: 600; padding: 10.5px 22.5px; }
+.v3 .btn-chroma:hover { background: rgba(89, 181, 248, 0.1); }
+.v3 .band :focus-visible { outline-color: var(--blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v3 .pinned, .v3 .pinned:hover { transform: none; }
+}

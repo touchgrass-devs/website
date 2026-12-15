@@ -45,3 +45,22 @@ export const SERVICES = [
     ],
   },
 ];
+
+export const STEPS = [
+  [
+    'Discover',
+    'A call to understand the business behind the brief: who it’s for, what it has to do, and what success looks like. You leave with a clear scope and a milestone-based quote.',
+  ],
+  [
+    'Design',
+    'Layout, type, motion and interaction, designed and reviewed with you before any production code is written. Nothing gets built on a guess.',
+  ],
+  [
+    'Build',
+    'Clean, tested code shipped in milestones you can click through on a live preview. You see progress as it happens, not in one reveal at the end.',
+  ],
+  [
+    'Launch & care',
+    'Deployment, performance tuning and analytics on launch day, then ongoing support so the product keeps up as you grow.',
+  ],
+];

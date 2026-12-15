@@ -96,4 +96,17 @@ Grass tufts sit in every scene.
 **Motion.** The hero headline rises in masked lines and the rest fades up 18px once. The 3D rebuild is the main moment.
 
 **Copy.** The hero headline "Build like it matters. Then touch grass." and its subline are adapted from existing copy (the manifesto line and the meta description). The service copy is verbatim.
-**Next batches:** Manifesto, a Process charcoal band (sketch mode: fills turn to band colour and ink turns white), Stack as an exploded layer cake, Ground rules as pastel cards, FAQ and Contact (blocks tidy away, grass grows back), and a footer.
+**Hand-drawn layer (batch 2).** The shader (`PlotScene.jsx`) adds ink weight that varies 0.6–1.5× along each edge and "boils" (changes its noise seed) 6×/s; a loose second stroke offset about 2.4–4 line widths, on roughly 40% of edge runs; pencil hatching on shaded faces only, spaced about 6–9px and patchy; a fill that fades toward paper within about 3 line widths of the ink; and screen-space grain. `ColorManagement` is off at module scope (it must be off before any `THREE.Color` is made).
+**Idle motion (always on, about 30fps, stops when the tab is hidden or motion is reduced).** Block roles in `scenes.js` are `bob` (heads, visors), `grass` (tufts sway in height), `bar` (dashboard bars breathe), `float`, `swing` (crane load), `flag`, `zz` (the sleeping developer) and `drip` (the watering can).
+**Dark band.** Anything with `[data-theme="dark"]` tweens the ink to `#f2efe8` and the paper to graphite, so the plot becomes chalk on charcoal. `SCENE_LOOK` sets the sketch amount: discover 0.7, design 1 (line drawing only).
+
+| Scene | Built from blocks |
+|---|---|
+| manifesto | two at a desk with laptops, one lying on the lawn with Zz, one watering grass |
+| discover | 4x4 survey tiles, a voxel magnifier, two developers |
+| design | the product as a pure line drawing, a floating pencil |
+| build | the product in colour, a crane with a swinging block, a developer carrying a block |
+| launch | the product, a waving blue flag, confetti, all four developers |
+
+**UI life.** Paper grain over the whole page (SVG noise, 6%, multiply). A dot grid (24px) behind the hero and manifesto on desktop. Pastel `tag`s in the hero (Websites, Web apps, AI, Support; one pastel pair each). A self-drawing green squiggle under "touch grass." and a lavender marker swipe behind "then log off." Manifesto cards are `pinned` pastel cards at ±1.3° that straighten on hover. Each service's items sit in a pastel card (lavender, sky, peach, mint). The Process band (`band`, `band-card`) has torn edges, a blue ring scribbled round "launch", white step cards with an outlined blue numbered badge and a doodle icon, and a blue outlined `btn-chroma` ("Start with a call", new copy). Doodle icons live in `Doodles.jsx`.
+**Next batches:** Stack as an exploded layer cake, Ground rules as pastel cards, FAQ and Contact (blocks tidy away, grass grows back), and a footer. The `#stack`, `#rules` and `#contact` links are dead until then.

@@ -1,7 +1,7 @@
 'use client';
 
 import PlotScene from './PlotScene';
-import { Hero, Services, useReveal } from './Sections';
+import { Hero, Manifesto, Services, Process, useReveal } from './Sections';
 
 export default function Page() {
   useReveal();
@@ -10,7 +10,9 @@ export default function Page() {
       <PlotScene />
       <main>
         <Hero />
+        <Manifesto />
         <Services />
+        <Process />
       </main>
     </>
   );
