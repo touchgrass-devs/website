@@ -145,7 +145,7 @@ export function Marquee() {
 export function Manifesto() {
   return (
     <section id="manifesto" data-scene="manifesto" className="relative flex flex-col pt-10 lg:min-h-[100svh] lg:justify-center lg:py-28">
-      <Note className="right-[12%] top-[66%]" flip up>
+      <Note className="right-[29%] top-[74%]" up>
         logged off.
         <br />
         on purpose.
