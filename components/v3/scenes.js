@@ -208,7 +208,27 @@ const launch = () => [
   ...tufts(),
 ];
 
-export const SCENES = { hero, manifesto, web, apps, ai, support, discover, design, build, launch };
+// Stack: four disciplines as an exploded layer cake, each layer breathing on its own.
+const stack = () => {
+  const layers = [
+    [C.mint, 0.3], // tools & delivery at the base
+    [C.peach, 1.35], // AI
+    [C.sky, 2.4], // backend & cloud
+    [C.lavender, 3.45], // frontend on top
+  ];
+  return [
+    ...layers.flatMap(([c, y], i) => [
+      b(-0.3, y, -0.3, 3.0, 0.3, 3.0, c, 'float', i * 0.8),
+      b(-1.4 + i * 0.5, y + 0.3, -1.2, 0.5, 0.35, 0.5, C.white, 'float', i * 0.8),
+      b(0.6 - i * 0.3, y + 0.3, 0.4, 0.7, 0.2, 0.4, i === 3 ? C.violet : C.graphite, 'float', i * 0.8),
+    ]),
+    b(-0.3, 0, -0.3, 0.2, 3.5, 0.2, C.graphite), // the spine that holds it together
+    ...dev(2.0, 1.6, C.sky, 'z', 1),
+    ...tufts(),
+  ];
+};
+
+export const SCENES = { hero, manifesto, web, apps, ai, support, discover, design, build, launch, stack, off: () => [] };
 
 // Per-scene look: sketch 1 = ink only (fills become paper), used while the product is still a drawing.
 export const SCENE_LOOK = { discover: { sketch: 0.7 }, design: { sketch: 1 } };

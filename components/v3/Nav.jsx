@@ -58,7 +58,7 @@ export default function Nav() {
         <ul className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} onClick={(e) => go(e, l.href)} className="rounded-lg px-3 py-2 text-[16px] transition-colors hover:bg-[var(--plaster)]">
+              <a href={l.href} onClick={(e) => go(e, l.href)} className="navlink rounded-lg px-3 py-2 text-[16px]">
                 {l.name}
               </a>
             </li>
@@ -66,7 +66,7 @@ export default function Nav() {
         </ul>
         <div className="flex items-center gap-2">
           <span className="hidden sm:block">
-            <a href="#contact" onClick={(e) => go(e, '#contact')} className="btn btn-primary whitespace-nowrap !py-2.5">
+            <a href="#contact" onClick={(e) => go(e, '#contact')} className="sk btn btn-primary whitespace-nowrap !py-2.5">
               Start a project
             </a>
           </span>

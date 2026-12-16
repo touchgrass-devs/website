@@ -64,3 +64,45 @@ export const STEPS = [
     'Deployment, performance tuning and analytics on launch day, then ongoing support so the product keeps up as you grow.',
   ],
 ];
+
+export const STACK = [
+  {
+    title: 'Frontend engineering',
+    description: 'Fast, responsive interfaces with considered motion — built to feel premium, not templated.',
+    tools: ['React', 'Next.js', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'GSAP', 'Three.js'],
+  },
+  {
+    title: 'Backend & cloud',
+    description: 'Scalable services and managed cloud data that stay dependable as usage grows.',
+    tools: ['Node.js', 'Express.js', 'Firebase', 'Supabase', 'MySQL'],
+  },
+  {
+    title: 'AI & automation',
+    description: 'Model APIs and automated workflows that cut repetitive work and connect the tools you rely on.',
+    tools: ['OpenAI', 'Anthropic', 'Google Gemini'],
+  },
+  {
+    title: 'Tools & delivery',
+    description: 'Version control, design handoff, and deployment pipelines that keep every release smooth.',
+    tools: ['Git', 'GitHub', 'Figma', 'Vercel', 'Netlify'],
+  },
+];
+
+export const RULES = [
+  [
+    'Absolute craftsmanship',
+    'No generic presets, no template shortcuts. Every curve, transition, and breakpoint is deliberate, built to hold up under real use, not just a first screenshot.',
+  ],
+  [
+    'Pragmatic engineering',
+    'Exceptional design is wasted without speed. We build on lean foundations, engineered for 95+ Lighthouse scores and load times nobody has to wait through.',
+  ],
+  [
+    'Literal, honest pricing',
+    'No hidden agency markups, no buzzwords to inflate an invoice. Transparent, milestone-based pricing tied directly to what the work is actually worth to you.',
+  ],
+  [
+    'Deliberate user experience',
+    'Every interaction earns its place. No dark patterns, no attention-farming loops, no clutter dressed up as features — just calm, legible products people actually want to come back to.',
+  ],
+];

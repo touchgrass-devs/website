@@ -62,18 +62,18 @@ const frag = /* glsl */ `
     float along = uv.x + uv.y;
     float boil = uBoil + vSeed * 3.7;
 
-    float w = uLine * (0.6 + 0.9 * vnoise(vec2(along * 2.4, boil)));
+    float w = uLine * (0.8 + 0.4 * vnoise(vec2(along * 2.0, boil)));
     float ink = 1.0 - smoothstep(w - aa, w + aa, edge);
     float off = uLine * (2.4 + 1.6 * vnoise(vec2(along * 1.3 + 5.0, boil + 3.0)));
-    float seg = smoothstep(0.5, 0.62, vnoise(vec2(along * 0.8, vSeed * 7.0 + floor(uBoil * 0.25))));
-    float ink2 = (1.0 - smoothstep(uLine * 0.4, uLine * 0.4 + aa * 1.5, abs(edge - off))) * seg * 0.5;
+    float seg = smoothstep(0.62, 0.72, vnoise(vec2(along * 0.8, vSeed * 7.0 + floor(uBoil * 0.25))));
+    float ink2 = (1.0 - smoothstep(uLine * 0.4, uLine * 0.4 + aa * 1.5, abs(edge - off))) * seg * 0.35;
 
     float shade = vWN.y > 0.5 ? 0.0 : (vWN.z > 0.5 ? 0.09 : (vWN.x > 0.5 ? 0.2 : 0.3));
     float sp = 10.0 - shade * 12.0;
     float hv = (uv.x * 0.8 + uv.y * 0.6 + (vnoise(uv * 4.0 + boil) - 0.5) * 0.04) / (uPx * sp);
     float hpx = abs(fract(hv) - 0.5) * sp;
     float patchy = smoothstep(0.25, 0.65, vnoise(uv * 1.3 + vSeed * 11.0));
-    float hatch = (1.0 - smoothstep(0.2, 0.8, hpx)) * step(0.01, shade) * patchy * (0.14 + shade * 0.9);
+    float hatch = (1.0 - smoothstep(0.2, 0.8, hpx)) * step(0.01, shade) * patchy * (0.08 + shade * 0.55);
 
     vec3 col = mix(vColor, uShadeTo, shade * 0.85);
     float wash = smoothstep(uLine * 1.0, uLine * 3.2, edge + (vnoise(uv * 2.2 + vSeed) - 0.5) * uLine * 4.0);
@@ -105,26 +105,25 @@ function idle(s, t) {
   const p = s.phase;
   switch (s.role) {
     case 'bob':
-      y += Math.sin(t * 2.2 + p * 1.7) * 0.03;
+      y += Math.sin(t * 1.6 + p * 1.7) * 0.015;
       break;
     case 'grass':
-      sy *= 1 + 0.16 * Math.sin(t * 2.4 + s.x * 2.1 + s.z * 1.3);
+      sy *= 1 + 0.07 * Math.sin(t * 1.6 + s.x * 2.1 + s.z * 1.3);
       break;
     case 'bar':
-      sy *= 1 + 0.12 * Math.sin(t * 1.3 + p * 1.1);
+      sy *= 1 + 0.06 * Math.sin(t * 0.9 + p * 1.1);
       break;
     case 'float':
-      y += Math.sin(t * 1.4 + p) * 0.08;
+      y += Math.sin(t * 1.1 + p) * 0.04;
       break;
     case 'swing':
-      x += Math.sin(t * 1.6) * 0.12;
+      x += Math.sin(t * 1.1) * 0.06;
       break;
     case 'flag':
-      sy *= 1 + 0.1 * Math.sin(t * 5);
-      x += Math.sin(t * 5 + 1) * 0.02;
+      sy *= 1 + 0.05 * Math.sin(t * 3);
       break;
     case 'zz': {
-      const k = (t * 0.35 + p) % 1;
+      const k = (t * 0.22 + p) % 1;
       y += k * 0.9;
       x += k * 0.25;
       const f = Math.sin(k * Math.PI);
@@ -132,7 +131,7 @@ function idle(s, t) {
       break;
     }
     case 'drip': {
-      const k = (t * 0.9 + p) % 1;
+      const k = (t * 0.6 + p) % 1;
       y -= k * 0.5;
       sx *= 1 - k; sy *= 1 - k; sz *= 1 - k;
       break;
@@ -250,6 +249,7 @@ export default function PlotScene() {
           })
         );
       }
+      tweens.push(gsap.to(canvas, { opacity: name === 'off' ? 0 : 1, duration: reduce ? 0 : 0.5, ease: 'power2.out' }));
       tweens.push(gsap.to(look, { sketch: SCENE_LOOK[name]?.sketch || 0, duration: reduce ? 0 : 0.9, ease: 'power2.inOut', onUpdate: () => (dirty = true) }));
     }
 
@@ -280,7 +280,7 @@ export default function PlotScene() {
     // Pointer sway: a few degrees around the vertical axis, eased.
     const sway = { target: 0, value: 0 };
     const onMove = (e) => {
-      sway.target = ((e.clientX / window.innerWidth) * 2 - 1) * 0.09;
+      sway.target = ((e.clientX / window.innerWidth) * 2 - 1) * 0.05;
     };
     if (!reduce) window.addEventListener('pointermove', onMove);
 
@@ -295,7 +295,7 @@ export default function PlotScene() {
       raf = requestAnimationFrame(tick);
       if (!visible) return;
       frame++;
-      // Idle life runs at ~30fps; the ink "boils" (redraws its wobble) 6 times a second.
+      // Idle life runs at ~30fps; the ink "boils" (redraws its wobble) 2.5 times a second.
       if (!reduce && frame % 2 === 0) dirty = true;
       const d = sway.target - sway.value;
       if (Math.abs(d) > 0.0005) {
@@ -305,7 +305,7 @@ export default function PlotScene() {
       }
       if (!dirty) return;
       const t = reduce ? null : (performance.now() - t0) / 1000;
-      uniforms.uBoil.value = t === null ? 0 : Math.floor(t * 6);
+      uniforms.uBoil.value = t === null ? 0 : Math.floor(t * 2.5);
       uniforms.uSketch.value = look.sketch;
       uniforms.uInk.value.lerpColors(INK.light, INK.dark, look.dark);
       uniforms.uPaper.value.lerpColors(PAPER.light, PAPER.dark, look.dark);

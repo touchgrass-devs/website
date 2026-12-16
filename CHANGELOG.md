@@ -2,6 +2,9 @@
 
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
+## 2026-12-16
+- **Design 3, batch 3.** The idle motion and ink boil are about half as strong (boil runs 2.5 times a second). The UI is now hand-drawn too: buttons, tags, cards and the band cards use the `.sk` ink system (an SVG displacement wobble plus an off-register second stroke) and the nav links get a drawn underline. There are fuller layouts: a tilted tool-marquee tape, handwritten margin notes (Caveat), "built with" tool chips under each service, a step track on each Process card, and two new sections, **Stack** (an exploded layer-cake scene beside a 2x2 card grid) and **Ground rules** (full width, with the plot faded out, a pastel mood board and a closing quote with CTAs).
+
 ## 2026-12-15
 - **Design 3, batch 2: more life.** The 3D now looks hand-drawn: wobbly ink that redraws 6 times a second, a loose second stroke, pencil hatching on shaded faces, fills that stop short of the line, and paper grain. Idle motion is always on: heads bob, grass sways, sparks float, the crane swings, the flag waves, and "Zz" rises. Added the Manifesto (one developer logged off on the lawn) and the charcoal Process band, where the plot turns to chalk: survey, then a pure line sketch, then the build, then the launch. Also added pastel tags and cards, hand-drawn squiggle, marker and ring strokes, paper grain, a dot grid and torn band edges.
 - **Design 3, "The Plot" (branch `claude/design-v3`, route `/v3`), first batch: nav, hero, Services.** Light theme from `misc/designs/DESIGN_2.md`. One Three.js isometric diorama: a 6x6 lawn whose ink-outlined blocks rebuild into four developers, a browser, a dashboard, an AI spark and a shield as you scroll. v2 moved to the `app/(v2)` route group, unchanged, still at `/`.

@@ -45,6 +45,42 @@ export const Flag = (p) => (
   </Icon>
 );
 
+export const Ruler = (p) => (
+  <Icon {...p}>
+    <path d="M4.6 20.8L20.9 4.7l6.6 6.5-16.4 16.2z" />
+    <path d="M9.4 16.1l2.3 2.4M12.6 12.9l1.6 1.7M15.8 9.7l2.4 2.4M19 6.6l1.5 1.6" />
+  </Icon>
+);
+export const Bolt = (p) => (
+  <Icon {...p}>
+    <path d="M18.4 3.8L7.3 17.6l7.4.2-2.2 10.5 11.6-14.6-7.6-.1z" />
+  </Icon>
+);
+export const PriceTag = (p) => (
+  <Icon {...p}>
+    <path d="M4.9 6.3l.4 9.1 12.1 12.2c.8.8 2 .8 2.8 0l7.3-7.4c.8-.8.8-2 0-2.8L15.3 5.3l-9.1-.3c-.8 0-1.3.5-1.3 1.3z" />
+    <path d="M10.6 10.9c.1-.7.6-1.1 1.3-1 .6.1 1 .7.9 1.3-.1.6-.7 1-1.3.9-.6-.1-1-.6-.9-1.2z" />
+  </Icon>
+);
+export const Smile = (p) => (
+  <Icon {...p}>
+    <path d="M15.6 4.4c6.3-.3 11.6 4.6 11.9 10.9.2 6.2-4.6 11.6-10.9 11.9C10.3 27.5 5 22.7 4.6 16.4 4.4 10.2 9.3 4.8 15.6 4.4z" />
+    <path d="M11.2 19.3c2.7 2.9 7.2 3 10.1.1M12 12.6v.9M19.6 12.3v.9" />
+  </Icon>
+);
+
+// Curved hand-drawn arrow for margin notes. Points right-down by default.
+export function Arrow({ className = '', flip = false, up = false }) {
+  return (
+    <svg viewBox="0 0 120 80" className={className} style={{ transform: `scale(${flip ? -1 : 1}, ${up ? -1 : 1})` }} aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path data-draw d="M6 10c28-6 58 2 76 20 10 10 16 24 19 38" />
+        <path d="M89 58l12 12 7-15" />
+      </g>
+    </svg>
+  );
+}
+
 // Underline that draws itself in (stroke-dash animated by GSAP via [data-draw]).
 export function Squiggle({ className = '', color = 'currentColor' }) {
   return (

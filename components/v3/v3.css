@@ -52,18 +52,42 @@ body.v3 {
 .v3 .t-sm { font-size: 1rem; line-height: 1.5; }
 .v3 .t-cap { font-size: 0.875rem; line-height: 1.43; }
 
-/* Buttons: 8px radius, 12/24 padding, flat. */
-.v3 .btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 8px; padding: 12px 24px; font-size: 1rem; line-height: 1.4; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
-.v3 .btn-primary { background: var(--graphite); color: #fff; font-weight: 700; }
-.v3 .btn-primary:hover { background: var(--charcoal); }
-.v3 .btn-secondary { border: 1.5px solid var(--graphite); color: var(--graphite); font-weight: 600; padding: 10.5px 22.5px; }
-.v3 .btn-secondary:hover { background: var(--plaster); }
+/* ---- Hand-drawn ink system ----
+   .sk moves an element's fill and border onto pseudo-elements run through an SVG
+   displacement filter (#sk-rough, #sk-rough2 in Page.jsx), so every edge wobbles like
+   the 3D plot's ink. ::after is a loose second stroke, slightly off-register. */
+.v3 .sk { position: relative; isolation: isolate; }
+.v3 .sk::before,
+.v3 .sk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.v3 .sk::before {
+  z-index: -1;
+  background: var(--sk-fill, transparent);
+  border: var(--sk-w, 1.5px) solid var(--sk-ink, var(--graphite));
+  filter: url(#sk-rough);
+}
+.v3 .sk::after {
+  z-index: -2;
+  border: var(--sk-w2, 1px) solid var(--sk-ink2, var(--graphite));
+  opacity: var(--sk-o2, 0.4);
+  transform: translate(var(--sk-dx, 3px), var(--sk-dy, 3px)) rotate(var(--sk-rot, 0.5deg));
+  filter: url(#sk-rough2);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Buttons: 8px radius, 12/24 padding, ink-drawn. Hover settles the loose stroke into place. */
+.v3 .btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 8px; padding: 12px 24px; font-size: 1rem; line-height: 1.4; transition: color 0.25s, transform 0.25s; }
+.v3 .btn:active { transform: translateY(1px); }
+.v3 .btn:hover::after { transform: translate(0, 0) rotate(0deg); }
+.v3 .btn-primary { --sk-fill: var(--graphite); --sk-dx: 4px; --sk-dy: 4px; --sk-ink2: var(--graphite); --sk-w2: 1.5px; --sk-o2: 0.55; color: #fff; font-weight: 700; }
+.v3 .btn-primary:hover { --sk-fill: var(--charcoal); }
+.v3 .btn-secondary { --sk-fill: #fff; --sk-w: 1.75px; --sk-ink2: var(--mint); --sk-w2: 6px; --sk-o2: 1; --sk-dx: 3px; --sk-dy: 4px; --sk-rot: -0.6deg; color: var(--graphite); font-weight: 600; }
+.v3 .btn-secondary:hover { --sk-fill: var(--mint-cream); }
 
 .v3 .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .v3 .link:hover { text-decoration-thickness: 2px; }
 
 /* Masked line rise for the hero headline. */
-.v3 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.v3 .line { display: block; overflow: hidden; padding-bottom: 0.34em; margin-bottom: -0.28em; }
 .v3 .line > span { display: inline-block; }
 
 /* ---- Life layer: paper, mood-board pastels, hand-drawn marks ---- */
@@ -90,13 +114,26 @@ body.v3::after {
   }
 }
 
-/* Pastel pairs: cream surface + wash border, never crossed. */
-.v3 .wash-lavender { background: var(--lavender-cream); border-color: var(--lavender); }
-.v3 .wash-sky { background: #fff; border-color: var(--sky); }
-.v3 .wash-peach { background: var(--peach-cream); border-color: var(--peach); }
-.v3 .wash-mint { background: var(--mint-cream); border-color: var(--mint); }
+/* Pastel pairs: cream surface + wash colour as the off-register second stroke. Never crossed. */
+.v3 .wash-lavender { --sk-fill: var(--lavender-cream); --sk-ink2: var(--lavender); }
+.v3 .wash-sky { --sk-fill: #fff; --sk-ink2: var(--sky); }
+.v3 .wash-peach { --sk-fill: var(--peach-cream); --sk-ink2: var(--peach); }
+.v3 .wash-mint { --sk-fill: var(--mint-cream); --sk-ink2: var(--mint); }
+.v3 .card { --sk-w2: 6px; --sk-o2: 1; --sk-dx: 5px; --sk-dy: 6px; --sk-rot: 0.4deg; border-radius: 12px; }
 
-.v3 .tag { display: inline-flex; align-items: center; gap: 6px; border-width: 2px; border-radius: 8px; padding: 4px 10px; font-size: 0.875rem; font-weight: 600; line-height: 1.43; }
+.v3 .tag { --sk-w: 1.25px; --sk-w2: 4px; --sk-o2: 1; --sk-dx: 2px; --sk-dy: 2px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 4px 10px; font-size: 0.875rem; font-weight: 600; line-height: 1.43; }
+
+/* Handwritten margin notes (Caveat), used sparingly beside the plot. */
+.v3 .t-hand { font-family: var(--font-hand), cursive; font-size: 1.5rem; line-height: 1.1; font-weight: 600; color: var(--steel); }
+
+/* Tool marquee: a hand-drawn strip that never stops drifting. */
+.v3 .marquee { display: flex; width: max-content; animation: v3-marquee 60s linear infinite; }
+.v3 .marquee-wrap:hover .marquee { animation-play-state: paused; }
+@keyframes v3-marquee { to { transform: translateX(-50%); } }
+
+/* Nav: hand-drawn underline on hover. */
+.v3 .navlink { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5c18-3 34 1 50-1s30-2 46 0' fill='none' stroke='%23151515' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px calc(100% - 4px) / 0% 6px; transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.v3 .navlink:hover { background-size: calc(100% - 24px) 6px; }
 
 /* Mood-board cards sit a little crooked and straighten when you reach for them. */
 .v3 .pinned { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -115,11 +152,12 @@ body.v3::after {
 
 /* Charcoal workshop band. */
 .v3 .band { background: var(--graphite); color: #fff; }
-.v3 .band-card { background: #fff; color: var(--graphite); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-.v3 .btn-chroma { border: 1.5px solid var(--blue); color: var(--blue); font-weight: 600; padding: 10.5px 22.5px; }
-.v3 .btn-chroma:hover { background: rgba(89, 181, 248, 0.1); }
+.v3 .band-card { --sk-fill: #fff; --sk-ink: #fff; --sk-ink2: var(--blue); --sk-w2: 1.5px; --sk-o2: 0.9; --sk-dx: 6px; --sk-dy: 6px; --sk-rot: -0.5deg; color: var(--graphite); border-radius: 12px; }
+.v3 .btn-chroma { --sk-ink: var(--blue); --sk-ink2: var(--blue); --sk-o2: 0.5; color: var(--blue); font-weight: 600; }
+.v3 .btn-chroma:hover { --sk-fill: rgba(89, 181, 248, 0.12); }
 .v3 .band :focus-visible { outline-color: var(--blue); }
 
 @media (prefers-reduced-motion: reduce) {
   .v3 .pinned, .v3 .pinned:hover { transform: none; }
+  .v3 .marquee { animation: none; }
 }
