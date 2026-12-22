@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   async redirects() {
-    return [{ source: '/', destination: '/v3', permanent: false }];
+    return [{ source: '/v4', destination: '/', permanent: false }];
   },
 };
 

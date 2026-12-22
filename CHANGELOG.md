@@ -2,6 +2,14 @@
 
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
+## 2026-12-22
+- **Design 4 is the home page (`/`)** and goes live on touchgrassdevs.foo; `/v4` redirects there. The contact form stays unconnected until there is a backend.
+- **Design 4: the rest of the page.** Manifesto, Process (a fold-out sheet that slides sideways), Stack (a bookcase), Ground rules (a quartered sheet of instruments), FAQ, Contact and footer, with eleven new drawn objects. The nav now links to Services, Process, Stack and Ground rules.
+- **Design 4: the drawings no longer shake.** Each one is printed on its own canvas inside the page, the light stays still, and the ruled shading settles in only after an object stops turning.
+- **Design 4: hover effects on every list and section item**, and the letters inside the drawings can be hovered too.
+- **Design 4: product objects replace the building.** The hero is a desk computer growing grass, and each service has its own object: a page taken apart, a control desk, a cut-open engine, and the computer in service. Every A to D item moves its own part. The building version stays at `/v4-building` for comparison.
+- **Design 4, "The Treatise" (route `/v4`), first batch: nav, hero, Services.** An old architecture book in which the product is a domed building, drawn in Three.js with ruled engraving lines. Each service is a plate: front elevation, plan with the roof raised, section, repairs. Lettered keys, dimension lines, edge rulers and a compass respond to the cursor. Design 3 is untouched.
+
 ## 2026-12-16
 - **Design 3, batch 3.** The idle motion and ink boil are about half as strong (boil runs 2.5 times a second). The UI is now hand-drawn too: buttons, tags, cards and the band cards use the `.sk` ink system (an SVG displacement wobble plus an off-register second stroke) and the nav links get a drawn underline. There are fuller layouts: a tilted tool-marquee tape, handwritten margin notes (Caveat), "built with" tool chips under each service, a step track on each Process card, and two new sections, **Stack** (an exploded layer-cake scene beside a 2x2 card grid) and **Ground rules** (full width, with the plot faded out, a pastel mood board and a closing quote with CTAs).
 

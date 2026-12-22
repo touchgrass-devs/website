@@ -114,3 +114,33 @@ Grass tufts sit in every scene.
 **Density.** There is a tilted lavender tape marquee of all 21 tools (60s loop, pauses on hover). There are handwritten notes in Caveat 600, desktop only, with drawn arrows: "the four of us, building", "logged off. on purpose." and "still just a sketch" (our microcopy). Each service shows "built with" tool chips, mapped service to discipline. Each Process card has a 4-dot step track. Service steps are 86svh and Process steps 80svh.
 **Stack** (scene `stack`): four pastel layers floating apart, the plot on the right, a 2x2 grid of pastel discipline cards on the left. **Ground rules** (scene `off`): the canvas fades out and the section is full width, with 4 `pinned` pastel cards (ruler, bolt, tag and smile doodles, staggered heights), the closing quote with a green squiggle under "built to last.", and primary and secondary CTAs.
 **Next:** FAQ, Contact (the `#contact` links are dead until then) and the footer.
+
+---
+
+# Design 4: "The Treatise" (the live site, `/`)
+Code: `components/v4/`, `app/(v4)/` (own root layout). `/v4` redirects to `/`. Brief (naveed, 2026-12-22): architectural, "architecting the product"; sharp straight-edged rects whose lines run past the vertices; clean circles and semicircles; old-book colours; scales; a fitting effect for every interaction; 3D that is refined, not clumsy like Design 3.
+
+**Concept.** The site is an old technical treatise and each plate draws one engineered object that explains the service. The first version drew one building for everything; naveed felt that made us look like architects (2026-12-22), so the objects replaced it. He approved the objects the same day, so the building version (`/v4-building`, `components/v4-building/`) is obsolete and can be deleted. Objects are Three.js, orthographic (`kit.js` = shaders and helpers, `models.js` = objects, `stage.js` = poses, callouts, render loop). One off-page renderer draws them all and copies each finished drawing into the 2D canvas inside its own `[data-slot]`, so a drawing is part of the paper. Never go back to one fixed canvas: the drawings shook against the page while scrolling. It starts flat and closed (`FROM`) and opens as the plate arrives (`POSES`).
+
+| Plate | Object | A to D key, and what hovering does |
+|---|---|---|
+| hero | desk computer that rises from its plan; grass grows from the planter last | red keys tap by themselves, grass leans with the cursor |
+| web | a web page taken apart into layers, 100vw / 100svh dimensions | logo spins, button presses and toggle flips, sun rises, cards turn over |
+| apps | control desk | bars and needle move, door opens on a client, sliders and knobs shift, drawers slide out |
+| ai (night) | globe cut through the middle | rings speed up, books pull out, gears speed up, pulses run down the pipes |
+| support | the hero computer in service | fan speeds up, module docks, the bug bolts off the scaffold, dish turns |
+| Manifesto | lawn, deck chair, parasol, red telephone | the receiver lifts and the dial turns; the parasol spins and tips |
+| Process | surveying instrument, drawing board, tower crane, rocket | takes a full turn; the page is drawn again; the last block is lowered; the gantry swings back and it lifts |
+| Ground rules | caliper, stopwatch, balance, spirit level | jaw closes on the ball; hand runs round; pans level; bubble centres |
+| Contact (night) | post box and letter | the letter moves in as fields are finished; on success it goes in, the door shuts and the flag goes up |
+
+**Layouts.** Services: lettered plates. Manifesto: one engraving with a note in each margin. Process: a fold-out sheet, pinned and slid sideways on desktop, stacked on mobile and under reduced motion. Stack: a bookcase in CSS 3D, one shelf per discipline, one book per tool. Ground rules: a quartered sheet with the instruments meeting at the middle. FAQ: full-width rows that open as cutaways. Contact: the form is the drawing's title block. Footer: the name on its construction lines, with grass that leans away from the cursor.
+
+**Drawing rules.** Constant-width ink lines (0.7 to 1.5px), straight edges overshoot corners by 0.13 units, curves stay exact, no wobble. Tone is ruled lines whose weight follows the light: horizontal on walls, vertical on cylinders, parallels on domes. Colour follows the old draughtsman's code: rose = cut surfaces, yellow = wood, brass or new work, verdigris = copper and screens. Colour management is bypassed (`raw()`).
+**Tokens.** Paper `#e8ddc3`, leaf `#efe6d1`, ink `#2b2119`, ink-2 `#5a4a39`, brick `#a13d22` (interaction only), copper `#2c6759` (emphasis), night `#24443e` with ink `#eadfc4`.
+**Type.** IM Fell French Canon for display, titles and drawing letters; Libre Caslon Text 400/700 for copy. Display max 5.75rem, body 17px, nothing below 11px (ruler numbers).
+**Shape.** No radii, no shadows. Every rect is two pseudo-elements, one overshooting horizontally and one vertically (`.btn`, `.sheet`). Captions sit under drawings, never above headings.
+**Interactions.** Drag a drawing to turn it; it settles back. Hovering a key line colours its part, strikes a compass ring round its letter, and sets the part moving (table above); the letters in the drawing do the same. Every list item has a hover: `.mark` squares it off with overrunning lines and rules it in, `.ruled` headings get cap line and baseline, `.tool` and `.navlink` get a dimension line, books tip out of the shelf. When a hover covers a whole object, it moves but keeps its colours (`WHOLE` in `stage.js`). Buttons extend their lines and get measured in px. Nav links get a dimension line. Edge rulers track cursor and scroll. A press on blank paper draws a compass circle.
+**Motion.** Hero intro about 3.5s: guide lines, then letters, then the computer, then the grass. Sheets rule their own frames once. The light never moves: a moving sun made every shadow and ruled line crawl. While a drawing turns its shade is a flat wash, and the ruling is cut as it settles (`uCalm`). Idle is only grass, fans and other small parts at about 30fps; nothing renders off screen. Reduced motion: final poses, no idle.
+**Copy.** Same as Design 3. New microcopy: plate captions and "Four red keys, one for each of us."
+**Contact form** posts to `NEXT_PUBLIC_API_URL` (in development it falls back to `http://localhost:5000/api/contact`). With no backend it shows the honest error. The inbox `team@touchgrassdevs.foo` is a placeholder.
