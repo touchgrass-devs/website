@@ -3,6 +3,7 @@
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
 ## 2026-12-28
+- **Drawn scrollbar** replaces the browser's: a ruler on the right edge with a tick per section and a block to drag. On touch screens it is a slim mark that shows while scrolling.
 - **Stack: every book pops out on hover.** Books could freeze while sliding in or slip out from under the cursor; the hover area now stays still and only the drawn book moves.
 - The old building version of the page (`/v4-building`) is deleted.
 - **Contact form sends email** through a small server route (`app/api/contact`) and Resend, with spam protection. It needs two settings before it works: `RESEND_API_KEY` and `CONTACT_TO`.

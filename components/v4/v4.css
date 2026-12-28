@@ -15,7 +15,8 @@
   --over: 9px;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-html:has(body.v4) { background: var(--paper); color-scheme: light; scrollbar-color: var(--ink-2) var(--paper); overflow-x: clip; }
+html:has(body.v4) { background: var(--paper); color-scheme: light; scrollbar-width: none; overflow-x: clip; }
+html:has(body.v4)::-webkit-scrollbar { display: none; }
 body.v4 {
   background: var(--paper);
   color: var(--ink);
@@ -115,6 +116,27 @@ body.v4 {
   .ruler-x i::after { left: 5px; top: 18px; }
   .ruler-y i::after { left: 19px; top: -14px; }
 }
+
+/* ---- Scrollbar: a slim mark on touch screens, a ruler with a sliding block for a mouse */
+.bar { position: fixed; top: 65px; right: 0; bottom: 0; z-index: 29; width: 3px; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.bar[data-moving] { opacity: 1; }
+.bar-block { position: absolute; top: 0; left: 0; right: 0; background: var(--brick); }
+.bar-tick, .bar-name { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .bar { width: 14px; pointer-events: auto; opacity: 1; cursor: grab; touch-action: none; border-left: 1px solid var(--rule); background: repeating-linear-gradient(var(--rule) 0 1px, transparent 1px 10px) 0 0 / 5px 100% no-repeat var(--paper); }
+  .bar::before { content: ''; position: absolute; inset: 0 0 0 -8px; }
+  .bar[data-held] { cursor: grabbing; }
+  .bar-tick { display: block; position: absolute; left: 0; right: 0; height: 1.5px; background: var(--ink); }
+  .bar-block { left: 3px; right: 0; background: none; }
+  .bar-block::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform-origin: 100% 50%; transition: transform 0.45s var(--out), background-color 0.3s; }
+  .bar-block::after { content: ''; position: absolute; inset: 0 0 0 -9px; border-block: 1.25px solid var(--ink); transition: inset 0.45s var(--out), border-color 0.3s; }
+  .bar-name { display: block; position: absolute; right: calc(100% + 24px); top: 50%; padding: 0 7px; background: var(--paper); color: var(--brick); font-size: 0.8125rem; line-height: 20px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(8px, -50%); transition: opacity 0.25s, transform 0.45s var(--out); }
+  .bar-name:empty { display: none; }
+  .bar:is(:hover, [data-held]) .bar-block::before { background: var(--brick); transform: scaleX(1.7); }
+  .bar:is(:hover, [data-held]) .bar-block::after { inset-inline-start: -20px; border-color: var(--brick); }
+  .bar:is(:hover, [data-held]) .bar-name { opacity: 1; transform: translate(0, -50%); }
+}
+@media (min-width: 1024px) and (hover: hover) { .bar { top: 79px; } }
 
 /* ---- Drawings */
 .slot { position: relative; z-index: 2; cursor: grab; touch-action: pan-y; user-select: none; }

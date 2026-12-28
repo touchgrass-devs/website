@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Chrome, Nav } from './Chrome';
+import { Chrome, Nav, Scrollbar } from './Chrome';
 import { Faq, Manifesto, Process, Rules, Stack } from './Chapters';
 import { Contact } from './Contact';
 import { Footer } from './Footer';
@@ -72,6 +72,7 @@ export default function Page() {
         <Contact setHot={setHot} drive={drive} />
       </main>
       <Footer />
+      <Scrollbar />
     </>
   );
 }

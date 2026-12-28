@@ -110,6 +110,91 @@ export function Nav() {
   );
 }
 
+// The page's own scrollbar: a third ruler on the right edge, graduated by section, with a block that slides along it.
+// The browser still does the scrolling, so the wheel, touch and keys work as usual.
+const STOPS = [...LINKS, ['Contact', '#contact']];
+
+export function Scrollbar() {
+  const bar = useRef(null);
+
+  useEffect(() => {
+    const el = bar.current;
+    const [block, name] = [el.querySelector('.bar-block'), el.querySelector('.bar-name')];
+    const ticks = [...el.querySelectorAll('.bar-tick')];
+    let max = 1; // how far the page scrolls
+    let run = 1; // how far the block slides
+    let stops = [];
+    let idle;
+
+    const place = () => {
+      const y = window.scrollY;
+      block.style.transform = `translateY(${Math.min(1, Math.max(0, y / max)) * run}px)`;
+      const n = stops.findLastIndex((t) => y >= t - 2);
+      name.textContent = n < 0 ? '' : STOPS[n][0];
+    };
+    const scroll = () => {
+      place();
+      el.dataset.moving = '';
+      clearTimeout(idle);
+      idle = setTimeout(() => delete el.dataset.moving, 900);
+    };
+    const measure = () => {
+      const [view, page, track] = [window.innerHeight, document.documentElement.scrollHeight, el.clientHeight];
+      max = Math.max(1, page - view);
+      const size = Math.max(44, (track * view) / page);
+      run = track - size;
+      block.style.height = `${size}px`;
+      stops = STOPS.map(([, id]) => Math.min(max, document.querySelector(id).getBoundingClientRect().top + window.scrollY - 64));
+      ticks.forEach((t, i) => { t.style.top = `${(stops[i] / max) * run + size / 2}px`; });
+      place();
+    };
+
+    const to = (y, immediate) => {
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate, force: true });
+      else window.scrollTo(0, y);
+    };
+    let grip = null; // where on the block it is held
+    const at = (e) => e.clientY - el.getBoundingClientRect().top;
+    const down = (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      const box = block.getBoundingClientRect();
+      const onBlock = e.clientY >= box.top && e.clientY <= box.bottom;
+      grip = onBlock ? e.clientY - box.top : box.height / 2;
+      el.dataset.held = '';
+      if (!onBlock) to(((at(e) - grip) / run) * max, false);
+    };
+    const move = (e) => { if (grip !== null) to(((at(e) - grip) / run) * max, true); };
+    const up = () => { grip = null; delete el.dataset.held; };
+
+    measure();
+    const size = new ResizeObserver(measure);
+    size.observe(document.body);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', scroll, { passive: true });
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('lostpointercapture', up);
+    return () => {
+      size.disconnect();
+      clearTimeout(idle);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', scroll);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('lostpointercapture', up);
+    };
+  }, []);
+
+  return (
+    <div className="bar" ref={bar} aria-hidden="true">
+      {STOPS.map(([, id]) => <i key={id} className="bar-tick" />)}
+      <div className="bar-block"><span className="bar-name" /></div>
+    </div>
+  );
+}
+
 // Edge rulers follow the cursor and the scroll.
 export function Chrome() {
   const x = useRef(null);
