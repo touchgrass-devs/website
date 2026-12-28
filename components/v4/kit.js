@@ -7,7 +7,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 // Raw hex in, raw hex out: the stage renders without colour conversion.
 export const raw = (hex) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 
-const WASH = { none: 0xe8ddc3, stone: 0xd9c9a3, copper: 0x5f9c8b, wood: 0xd3a04a, brick: 0xc4674a, rose: 0xcf8570 };
+const WASH = { none: 0xe8ddc3, stone: 0xd9c9a3, copper: 0x5f9c8b, wood: 0xd3a04a, brick: 0xc4674a, rose: 0xcf8570, slate: 0x54483c };
 
 const vert = /* glsl */ `
 #include <common>
@@ -39,7 +39,7 @@ const frag = /* glsl */ `
 #include <shadowmask_pars_fragment>
 #include <clipping_planes_pars_fragment>
 uniform vec3 uInk, uPaper, uRose, uHotCol, uSun;
-uniform float uCalm, uHot, uSpace, uCutY, uCutZ, uDark;
+uniform float uCalm, uFocus, uHot, uSpace, uCutY, uCutZ, uDark;
 varying vec3 vWP; varying vec3 vN; varying vec3 vL; varying vec2 vMode; varying vec4 vWash;
 float rule(float c, float k) {
   float aa = fwidth(c);
@@ -66,8 +66,12 @@ void main() {
   float lines = rule(c, tone * 0.5);
   bool plain = vMode.x > 2.5; // too slim to rule: shaded with a flat wash instead
   float ink = plain ? 0.0 : mix(lines * 0.82, tone * 0.34, uCalm);
-  vec3 col = mix(uPaper, vWash.rgb, min(1.0, vWash.a * mix(1.0, 1.25, uDark)));
-  col = mix(col, uHotCol, uHot * 0.5);
+  // While one part is in focus, the rest of the drawing loses its colour and fades towards the paper.
+  float back = uFocus * (1.0 - uHot);
+  vec3 col = mix(uPaper, vWash.rgb, min(1.0, vWash.a * mix(1.0, 1.25, uDark)) * (1.0 - back * 0.86));
+  col = mix(col, uHotCol, uHot * 0.1);
+  tone *= 1.0 - back * 0.45;
+  ink *= 1.0 - back * 0.5;
   col = mix(col, uInk, tone * (plain ? 0.38 : 0.07));
   col = mix(col, uInk, ink);
   float e = max(1.0 - smoothstep(1.0, 2.0, abs(vWP.y - uCutY) / max(fwidth(vWP.y), 1e-5)),
@@ -172,8 +176,54 @@ export const gear = (r, teeth, t) => {
 
 // Straight edges run a little past every corner. Curves stay exact.
 const OVER = 0.13;
+// The same edges as THREE.EdgesGeometry, about ten times faster: points and edges are keyed by number, not by string.
+const SHARP = Math.cos((28 * Math.PI) / 180);
+const sharpEdges = (geom) => {
+  const p = geom.attributes.position.array;
+  const ix = geom.index?.array;
+  const n = ix ? ix.length : p.length / 3;
+  const ids = new Map();
+  const id = (i) => {
+    const key = ((Math.round(p[i] * 1e4) + 1e5) * 200003 + Math.round(p[i + 1] * 1e4) + 1e5) * 200003 + Math.round(p[i + 2] * 1e4) + 1e5;
+    let v = ids.get(key);
+    if (v === undefined) ids.set(key, (v = ids.size));
+    return v;
+  };
+  const open = new Map(); // edge -> [from, to, normal], or null once its other side is found
+  const out = [];
+  const put = (a, b) => out.push(p[a], p[a + 1], p[a + 2], p[b], p[b + 1], p[b + 2]);
+  const at = [0, 0, 0];
+  const v = [0, 0, 0];
+  for (let i = 0; i < n; i += 3) {
+    for (let j = 0; j < 3; j += 1) {
+      at[j] = (ix ? ix[i + j] : i + j) * 3;
+      v[j] = id(at[j]);
+    }
+    if (v[0] === v[1] || v[1] === v[2] || v[2] === v[0]) continue;
+    const [a, b, c] = at;
+    const [ux, uy, uz] = [p[c] - p[b], p[c + 1] - p[b + 1], p[c + 2] - p[b + 2]];
+    const [wx, wy, wz] = [p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]];
+    let [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+    const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    nx /= l; ny /= l; nz /= l;
+    for (let j = 0; j < 3; j += 1) {
+      const k = (j + 1) % 3;
+      const back = v[k] * 1e6 + v[j];
+      const other = open.get(back);
+      if (other) {
+        if (nx * other[2] + ny * other[3] + nz * other[4] <= SHARP) put(at[j], at[k]);
+        open.set(back, null);
+      } else {
+        const key = v[j] * 1e6 + v[k];
+        if (!open.has(key)) open.set(key, [at[j], at[k], nx, ny, nz]);
+      }
+    }
+  }
+  open.forEach((e) => e && put(e[0], e[1]));
+  return out;
+};
 const edges = (geom, over) => {
-  const p = new THREE.EdgesGeometry(geom, 28).attributes.position.array;
+  const p = sharpEdges(geom);
   const out = [];
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -192,7 +242,28 @@ const edges = (geom, over) => {
   }
   return out;
 };
-export const segs = (pos) => new LineSegmentsGeometry().setPositions(pos);
+// Keys, coins and bolts repeat, so the edges and faces of a shape are worked out once and reused
+// for every later one with exactly the same points.
+const known = new Map();
+const shape = (geom, over) => {
+  const p = geom.attributes.position.array;
+  const ix = geom.index?.array;
+  const key = `${geom.type}${p.length}|${ix?.length}|${p[0]}|${p[1]}|${p[2]}|${over}`;
+  const same = (a, b) => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
+  const list = known.get(key) ?? [];
+  const hit = list.find((k) => same(k.p, p) && (!ix || same(k.ix, ix)) && same(k.n, geom.attributes.normal.array));
+  if (hit) return hit;
+  const made = { p, ix, n: geom.attributes.normal.array, e: edges(geom, over), flat: ix ? geom.toNonIndexed() : geom };
+  known.set(key, [...list, made]);
+  return made;
+};
+// Line work, with a width for every segment so one draw call can carry thin and thick lines.
+export const segs = (pos, w) => {
+  const g = new LineSegmentsGeometry().setPositions(pos);
+  const widths = typeof w === 'number' ? new Float32Array(pos.length / 6).fill(w) : new Float32Array(w);
+  g.setAttribute('instanceWidth', new THREE.InstancedBufferAttribute(widths, 1));
+  return g;
+};
 export const arcPts = (r, from, to, n) => {
   const out = [];
   for (let i = 0; i < n; i += 1) {
@@ -208,8 +279,11 @@ export function createKit() {
   const planes = {
     low: new THREE.Plane(new THREE.Vector3(0, -1, 0), 99),
     z: new THREE.Plane(new THREE.Vector3(0, 0, -1), 99),
+    page: new THREE.Plane(new THREE.Vector3(0, 1, 0), -3.16),
   };
-  const clips = { low: [planes.low, planes.z], none: [] };
+  // Always two planes, so every drawing shares one shader and none has to wait for its own.
+  const far = new THREE.Plane(new THREE.Vector3(0, -1, 0), 999);
+  const clips = { low: [planes.low, planes.z], page: [planes.page, far], none: [far, far] };
   const shared = {
     uInk: { value: raw(0x2b2119) },
     uPaper: { value: raw(0xe8ddc3) },
@@ -219,19 +293,21 @@ export function createKit() {
     uSpace: { value: 0.08 },
     uDark: { value: 0 },
     uCalm: { value: 0 },
+    uFocus: { value: 0 },
   };
   const cut = { lowY: { value: 99 }, z: { value: 99 }, off: { value: 999 } };
 
   const lineMats = {};
-  const lineMat = (clip, w, depthTest = true) => {
-    const key = `${clip}${w}${depthTest}`;
-    if (!lineMats[key]) {
-      const m = new LineMaterial({ linewidth: w, worldUnits: false, clipping: true, clippingPlanes: clips[clip], depthTest });
+  const lineMat = (clip) => {
+    if (!lineMats[clip]) {
+      const m = new LineMaterial({ linewidth: 1, worldUnits: false, clipping: true, clippingPlanes: clips[clip] });
+      m.vertexShader = m.vertexShader
+        .replace('uniform float linewidth;', 'uniform float linewidth;\n\t\tattribute float instanceWidth;')
+        .replace('offset *= linewidth;', 'offset *= linewidth * instanceWidth;');
       m.color = shared.uInk.value;
-      m.userData.w = w;
-      lineMats[key] = m;
+      lineMats[clip] = m;
     }
-    return lineMats[key];
+    return lineMats[clip];
   };
   const hot = {}; // name -> uHot uniform shared by every mesh of that part
   const faceMats = {};
@@ -255,7 +331,7 @@ export function createKit() {
     Object.assign(m.uniforms, shared, {
       uHot: part ? hot[part] : { value: 0 },
       uCutY: clip === 'low' ? cut.lowY : cut.off,
-      uCutZ: clip === 'none' ? cut.off : cut.z,
+      uCutZ: clip === 'low' ? cut.z : cut.off,
     });
     faceMats[key] = m;
     return m;
@@ -273,14 +349,15 @@ export function createKit() {
     const at = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot || [0, 0, 0]))), new THREE.Vector3(1, 1, 1));
 
     const v = new THREE.Vector3();
-    const e = edges(geom, o.over ?? OVER);
-    const l = (lines[`${clip}|${w}`] ??= []);
+    const { e, flat } = shape(geom, o.over ?? OVER);
+    const l = (lines[clip] ??= { pts: [], widths: [] });
     for (let i = 0; i < e.length; i += 3) {
       v.fromArray(e, i).applyMatrix4(at);
-      l.push(v.x, v.y, v.z);
+      l.pts.push(v.x, v.y, v.z);
+      if (i % 6 === 0) l.widths.push(w);
     }
 
-    const g = geom.index ? geom.toNonIndexed() : geom.clone();
+    const g = flat.clone();
     g.deleteAttribute('uv');
     const n = g.attributes.position.count;
     const c = raw(WASH[o.wash ?? 'none']);
@@ -296,7 +373,7 @@ export function createKit() {
     (faces[`${clip}|${o.part || ''}`] ??= []).push(g);
 
     const outline = (pts, list) => {
-      const s = new LineSegments2(segs(pts), lineMat(clip, w));
+      const s = new LineSegments2(segs(pts, w), lineMat(clip));
       s.position.set(...pos);
       parent.add(s);
       list.push(s);
@@ -316,12 +393,11 @@ export function createKit() {
         mesh.receiveShadow = true;
         parent.add(mesh);
       });
-      Object.entries(lines).forEach(([key, pts]) => {
-        if (!pts.length) return;
-        const [clip, w] = key.split('|');
-        parent.add(new LineSegments2(segs(pts), lineMat(clip, Number(w))));
+      Object.entries(lines).forEach(([clip, { pts, widths }]) => {
+        if (pts.length) parent.add(new LineSegments2(segs(pts, widths), lineMat(clip)));
       });
     });
+    pending.clear();
   };
   const group = (parent = scene) => {
     const g = new THREE.Group();
@@ -345,7 +421,7 @@ export function createKit() {
   floor.receiveShadow = true;
   ground.add(floor);
   const flat = (pts, w) => {
-    const l = new LineSegments2(segs(pts), lineMat('none', w));
+    const l = new LineSegments2(segs(pts, w), lineMat('none'));
     l.rotation.x = -Math.PI / 2;
     ground.add(l);
     return l;
@@ -369,8 +445,8 @@ export function createKit() {
   // ---- Sun
   const sun = new THREE.DirectionalLight(0xffffff, 1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 50 });
+  sun.shadow.mapSize.set(1536, 1536);
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 50 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
@@ -383,13 +459,13 @@ export function createKit() {
       const [r1, y1] = pts[i];
       out.push(r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0);
     }
-    const l = new LineSegments2(segs(out), lineMat('none', w));
+    const l = new LineSegments2(segs(out, w), lineMat('none'));
     parent.add(l);
     yaw.push(l);
   };
   // Loose line work: a list of segments drawn as one object.
   const lines = (parent, pts, w = 1.3, clip = 'none') => {
-    const l = new LineSegments2(segs(pts), lineMat(clip, w));
+    const l = new LineSegments2(segs(pts, w), lineMat(clip));
     parent.add(l);
     return l;
   };

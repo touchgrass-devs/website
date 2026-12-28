@@ -1,13 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { LINKS, Mark, go } from './Chrome';
+import { memo, useEffect, useState } from 'react';
 import { Slot, hover } from './Sections';
 
 const TYPES = ['Website', 'Web app', 'AI & automation', 'Ongoing support'];
 const EMAIL = 'team@touchgrassdevs.foo'; // placeholder inbox, confirm before launch
-// Until there is a live backend, a send on the public site shows the error below instead of calling the visitor's own machine.
-const API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:5000/api/contact' : '');
 
 function Field({ id, label, error, className = '', children }) {
   return (
@@ -19,7 +16,7 @@ function Field({ id, label, error, className = '', children }) {
   );
 }
 
-export function Contact({ setHot, drive }) {
+export const Contact = memo(function Contact({ setHot, drive }) {
   const [form, setForm] = useState({ name: '', email: '', types: [], message: '' });
   const [tried, setTried] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
@@ -53,11 +50,10 @@ export function Contact({ setHot, drive }) {
     }
     setStatus('sending');
     try {
-      if (!API) throw new Error('No contact backend');
-      const res = await fetch(API, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: form.name, email: form.email, projectTypes: form.types, message: form.message }),
+        body: JSON.stringify({ name: form.name, email: form.email, projectTypes: form.types, message: form.message, reference: e.target.reference.value }),
       });
       const data = await res.json().catch(() => ({}));
       setStatus(res.ok && data.success ? 'sent' : 'error');
@@ -86,10 +82,10 @@ export function Contact({ setHot, drive }) {
         ) : (
           <form onSubmit={submit} noValidate>
             <Field id="c-name" label="Name" error={errors.name}>
-              <input {...aria('name')} placeholder="Your name" autoComplete="name" />
+              <input {...aria('name')} placeholder="Your name" autoComplete="name" maxLength={100} />
             </Field>
             <Field id="c-email" label="Email" error={errors.email}>
-              <input {...aria('email')} type="email" placeholder="you@company.com" autoComplete="email" />
+              <input {...aria('email')} type="email" placeholder="you@company.com" autoComplete="email" maxLength={200} />
             </Field>
             <fieldset className="cell wide">
               <legend>Project type (optional)</legend>
@@ -106,8 +102,10 @@ export function Contact({ setHot, drive }) {
               </div>
             </fieldset>
             <Field id="c-message" label="Message" error={errors.message} className="wide">
-              <textarea {...aria('message')} rows={4} placeholder="What are you trying to build, and what timeline are you working with?" />
+              <textarea {...aria('message')} rows={4} maxLength={5000} placeholder="What are you trying to build, and what timeline are you working with?" />
             </Field>
+            {/* People never see this field; bots fill it in, and the server drops their message. */}
+            <input name="reference" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <div className="cell wide send">
               <button type="submit" disabled={status === 'sending'} className="btn btn-solid" {...hover('post', setHot)}>
                 <span className="btn-fill" aria-hidden="true" />
@@ -124,45 +122,4 @@ export function Contact({ setHot, drive }) {
       </div>
     </section>
   );
-}
-
-// Grass along the foot of the page. Blades near the cursor lean away from it.
-const rnd = ((s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; })(11);
-const BLADES = Array.from({ length: 110 }, (_, i) => {
-  const h = Math.round(26 + rnd() * 50);
-  const tip = Math.round((rnd() - 0.5) * 26);
-  return { x: +((i + rnd()) / 1.1).toFixed(2), d: `M-3.5 0C-3 ${-h * 0.4} ${tip * 0.3 - 2} ${-h * 0.75} ${tip} ${-h}C${tip * 0.4 + 3} ${-h * 0.7} 3.500 ${-h * 0.4} 3.500 0` };
 });
-
-export function Footer() {
-  const grass = useRef(null);
-  const lean = (e) => {
-    const w = window.innerWidth;
-    [...grass.current.children].forEach((b, i) => {
-      const d = (BLADES[i].x / 100) * w - e.clientX;
-      b.firstChild.style.transform = Math.abs(d) < 170 ? `rotate(${Math.sign(d) * (1 - Math.abs(d) / 170) * 52}deg)` : '';
-    });
-  };
-  const rest = () => [...grass.current.children].forEach((b) => { b.firstChild.style.transform = ''; });
-  return (
-    <footer className="foot" onPointerMove={lean} onPointerLeave={rest}>
-      <div className="foot-row">
-        <p className="h2">Touch grass. Then build something great.</p>
-        <ul>
-          {[...LINKS, ['Contact', '#contact']].map(([t, h]) => (
-            <li key={h}><a className="navlink" href={h} onClick={go(h)}>{t}</a></li>
-          ))}
-          <li><a className="navlink" href="#top" onClick={go('#top')}>Back to top</a></li>
-        </ul>
-      </div>
-      <div className="foot-name" aria-hidden="true">
-        <Mark />
-        {[...'touchgrass'].map((c, i) => <span key={i}>{c}</span>)}
-      </div>
-      <svg className="foot-grass" ref={grass} aria-hidden="true">
-        {BLADES.map((b) => <svg key={b.x} x={`${b.x}%`} y="100%" overflow="visible"><path d={b.d} /></svg>)}
-      </svg>
-      <p className="foot-end">© {new Date().getFullYear()} touchgrass.devs</p>
-    </footer>
-  );
-}

@@ -1,8 +1,8 @@
 'use client';
 
-import { Btn } from './Chrome';
+import { Btn, go } from './Chrome';
 import { SERVICES, STACK } from './content';
-import { CALLOUTS } from './stage';
+import { CALLOUTS } from './callouts';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -72,10 +72,10 @@ export function Hero({ hot, setHot }) {
         </div>
       </div>
       <figure className="hero-fig">
-        <Slot id="hero" hot={hot} setHot={setHot} label="An engraved drawing of a desk computer with grass growing from the top, rising from its plan." className="h-full" />
+        <Slot id="hero" hot={hot} setHot={setHot} label="An engraved drawing of a typewriter standing in grass, typing out a web page." className="h-full" />
         <figcaption className="cap" data-hero>
           <Scale />
-          <span>Four red keys, one for each of us. Drag to turn it: <span data-angle className="num">32°</span></span>
+          <span>Four red keys, one for each of us. Type, and it types. Drag to turn it: <span data-angle className="num">30°</span></span>
         </figcaption>
       </figure>
     </section>
@@ -86,7 +86,15 @@ const PLATES = [
   { id: 'web', lay: 'plate-front', cap: 'The page, taken apart', tools: [0], dims: ['100vw', '100svh'], alt: 'A web page separated into layers: header, button, landing block and cards, lettered A to D.' },
   { id: 'apps', lay: 'plate-left', cap: 'The control desk, opened', tools: [0, 1], alt: 'A control desk with dials, a small door, switches and open drawers, lettered A to D.' },
   { id: 'ai', lay: 'plate-right', cap: 'The engine, cut through the middle', tools: [2], night: true, alt: 'A globe cut in half, showing a core, a shelf of books, gears and pipes, lettered A to D.' },
-  { id: 'support', lay: 'plate-left', cap: 'The same machine, kept in service', tools: [3], alt: 'The computer again, with a fan, a new module, a scaffold and a dish, lettered A to D.' },
+  { id: 'support', lay: 'plate-left', cap: 'The machine, kept in service', tools: [3], alt: 'A desk computer with a fan, a new module, a scaffold and a dish, lettered A to D.' },
+];
+
+// One small line drawing per service: a page, a desk, a globe, a screen.
+const GLYPHS = [
+  'M3 7H37M3 33H37M6 4V36M34 4V36M6 14H34M11 20H20M11 25H17M24 19H30V28H24Z',
+  'M3 20H37M6 17V36M34 17V36M6 28H34M20 20V36M9 20V6H31V20M14 16V12M20 16V9M26 16V11',
+  'M20 5A15 15 0 1 1 19.99 5M5 20H35M20 5C11 12 11 28 20 35C29 28 29 12 20 5M8 12H32M8 28H32',
+  'M3 7H37M3 28H37M6 4V31M34 4V31M14 28V35M26 28V35M9 35H31M10 18H15L18 12L22 23L25 18H30',
 ];
 
 function Key({ id, items, hot, setHot }) {
@@ -121,8 +129,18 @@ function Key({ id, items, hot, setHot }) {
 export function Services({ hot, setHot }) {
   return (
     <section id="services">
-      <div className="wrap pb-14 pt-20 lg:pb-20 lg:pt-36">
+      <div className="services-head">
         <h2 className="h1 ruled">One team, every layer of the build.</h2>
+        <ul className="index">
+          {SERVICES.map((s, i) => (
+            <li key={s.title}>
+              <a href={`#${PLATES[i].id}`} onClick={go(`#${PLATES[i].id}`)} className="mark">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d={GLYPHS[i]} /></svg>
+                <span>{s.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
       {SERVICES.map((s, i) => {
         const p = PLATES[i];

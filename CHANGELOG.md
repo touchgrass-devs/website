@@ -2,6 +2,18 @@
 
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
+## 2026-12-28
+- **Contact form sends email** through a small server route (`app/api/contact`) and Resend, with spam protection. It needs two settings before it works: `RESEND_API_KEY` and `CONTACT_TO`.
+- **Design 4: speed pass, same look.** Scripts before the first view 311 to 144 KB, drawings made one at a time and about five times faster, less than half the draw calls in the hero, no layout shift, and a coarser print only on a device that can't keep up.
+
+## 2026-12-27
+- **Design 4: new hero object**, a typewriter that types out a website and answers the visitor's own keyboard. It replaces the computer with grass on top.
+- **Design 4: every hover now changes its drawing a lot.** The camera goes to the hovered part, the rest fades to line work, and the part acts (all 26 parts redone).
+- **Design 4: Process drawings are slow** and play once at their own pace; the fold scrolls about a third longer.
+- **Design 4: FAQ** answers fold down directly under the question, beside a turntable with one object per question.
+- **Design 4: footer rebuilt** as a meadow with the name standing in it.
+- **Design 4:** linked index of services, ornaments and a wave on the bookshelves; the compass circle on click is gone.
+
 ## 2026-12-22
 - **Design 4 is the home page (`/`)** and goes live on touchgrassdevs.foo; `/v4` redirects there. The contact form stays unconnected until there is a backend.
 - **Design 4: the rest of the page.** Manifesto, Process (a fold-out sheet that slides sideways), Stack (a bookcase), Ground rules (a quartered sheet of instruments), FAQ, Contact and footer, with eleven new drawn objects. The nav now links to Services, Process, Stack and Ground rules.

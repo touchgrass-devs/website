@@ -3,27 +3,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createStage } from './stage';
 import { Chrome, Nav } from './Chrome';
 import { Faq, Manifesto, Process, Rules, Stack } from './Chapters';
-import { Contact, Footer } from './Contact';
+import { Contact } from './Contact';
+import { Footer } from './Footer';
 import { Hero, Services } from './Sections';
 
 export default function Page() {
   const stage = useRef(null);
   const [hot, setHot] = useState(null);
-  const drive = useCallback((...a) => stage.current?.drive(...a), []);
+  const early = useRef({}); // what was asked of the drawings before they had loaded
+  const drive = useCallback((name, ...a) => {
+    if (stage.current) stage.current.drive(name, ...a);
+    else early.current[name] = a;
+  }, []);
 
   useEffect(() => {
-    let s;
-    try {
-      s = createStage();
-    } catch {
-      document.body.dataset.flat = ''; // no WebGL: the page still reads without the drawings
-      return undefined;
-    }
-    stage.current = s;
-    return () => s.dispose();
+    // The words come first: the drawing code loads after the page can already be read.
+    let gone = false;
+    import('./stage')
+      .then(({ createStage }) => {
+        if (gone) return;
+        stage.current = createStage();
+        Object.entries(early.current).forEach(([name, a]) => stage.current.drive(name, ...a));
+      })
+      .catch(() => { document.body.dataset.flat = ''; }); // no WebGL: the page still reads without the drawings
+    return () => {
+      gone = true;
+      stage.current?.dispose();
+      stage.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -59,7 +68,7 @@ export default function Page() {
         <Process hot={hot} setHot={setHot} />
         <Stack />
         <Rules hot={hot} setHot={setHot} />
-        <Faq />
+        <Faq drive={drive} />
         <Contact setHot={setHot} drive={drive} />
       </main>
       <Footer />

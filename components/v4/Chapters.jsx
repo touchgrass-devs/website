@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Btn } from './Chrome';
@@ -47,7 +47,7 @@ export function Process({ hot, setHot }) {
         scrollTrigger: {
           trigger: fold.current,
           start: 'top 79px',
-          end: () => `+=${far()}`,
+          end: () => `+=${far() * 1.35}`,
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
@@ -89,6 +89,13 @@ export function Process({ hot, setHot }) {
   );
 }
 
+// What stands beside the books: a set square, a plant, an hourglass, a stamp.
+const ORNAMENTS = [
+  'M6 74V8L52 74ZM17 63V37L35 63ZM2 74H58',
+  'M14 48H46L42 74H18ZM11 48V42H49V48M30 42C30 30 27 20 18 12M30 42C30 26 33 14 44 8M30 42C29 34 24 28 12 27M30 42C31 34 37 28 49 28M2 74H58',
+  'M10 74H50M12 8H48M10 4H50V8H10ZM10 70H50V74H10ZM17 8C17 26 28 32 28 39C28 46 17 52 17 70M43 8C43 26 32 32 32 39C32 46 43 52 43 70M22 66H38M25 61H35',
+  'M12 74H48V64H12ZM17 64V56H43V64M25 56C25 44 21 38 21 28C21 18 39 18 39 28C39 38 35 44 35 56M8 74H52M17 60H43',
+];
 const BINDING = ['copper', 'wood', 'brick', 'stone', 'night', 'brick', 'wood', 'copper'];
 
 function Shelf({ s, n }) {
@@ -102,17 +109,20 @@ function Shelf({ s, n }) {
         {s.tools.map((t, i) => {
           const k = i * 3 + n;
           return (
-            <li key={t} className="book" data-cloth={BINDING[(i + n * 3) % 8]} style={{ '--h': `${9.4 + ((k * 7) % 5) * 0.62}rem`, '--w': `${2.5 + ((k * 3) % 4) * 0.28}rem` }}>
+            <li key={t} className="book" data-cloth={BINDING[(i + n * 3) % 8]} style={{ '--h': `${9.4 + ((k * 7) % 5) * 0.62}rem`, '--i': i, '--w': `${2.5 + ((k * 3) % 4) * 0.28}rem` }}>
               <span>{t}</span>
             </li>
           );
         })}
+        <li className="ornament" aria-hidden="true">
+          <svg viewBox="0 0 60 76"><path d={ORNAMENTS[n]} /></svg>
+        </li>
       </ul>
     </li>
   );
 }
 
-export function Stack() {
+export const Stack = memo(function Stack() {
   const root = useRef(null);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -139,7 +149,7 @@ export function Stack() {
       </ul>
     </section>
   );
-}
+});
 
 const RULE_ALT = [
   'A caliper closing on a red ball.',
@@ -182,16 +192,43 @@ export function Rules({ hot, setHot }) {
   );
 }
 
-export function Faq() {
+// Each question has its own object on the turntable, in this order (see turntable.js).
+const FAQ_ALT = 'A turntable with six small objects: coins, an hourglass, a key, two joined blocks, an oil can, and a page with a pencil.';
+
+export const Faq = memo(function Faq({ drive }) {
   const [open, setOpen] = useState(0);
+  const at = useRef(0);
+  const n = FAQS.length;
+  // Turn the table to a question, the short way round.
+  const show = (i) => {
+    if (i < 0) return;
+    const gap = ((((i - at.current) % n) + n + n / 2) % n) - n / 2;
+    if (!gap) return;
+    at.current += gap;
+    drive('faq', at.current, 1.5);
+  };
+  const toggle = (i) => {
+    setOpen(open === i ? -1 : i);
+    show(i);
+  };
   return (
     <section id="faq" className="faq">
-      <h2 className="h1 ruled">Questions, answered straight.</h2>
-      <ul>
+      <div className="faq-side">
+        <h2 className="h1 ruled">Questions, answered straight.</h2>
+        <Slot id="faq" label={FAQ_ALT} className="faq-fig" />
+      </div>
+      <ul onPointerLeave={() => show(open)}>
         {FAQS.map(([q, a], i) => (
           <li key={q} className="qa" data-open={open === i || undefined}>
             <h3>
-              <button type="button" id={`q${i}`} aria-expanded={open === i} aria-controls={`a${i}`} onClick={() => setOpen(open === i ? -1 : i)}>
+              <button
+                type="button"
+                id={`q${i}`}
+                aria-expanded={open === i}
+                aria-controls={`a${i}`}
+                onClick={() => toggle(i)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && show(i)}
+              >
                 <span>{q}</span>
                 <svg viewBox="-16 -16 32 32" aria-hidden="true">
                   <circle r="9" />
@@ -200,9 +237,11 @@ export function Faq() {
                 </svg>
               </button>
             </h3>
-            <div id={`a${i}`} role="region" aria-labelledby={`q${i}`} className="cutaway">
+            <div id={`a${i}`} role="region" aria-labelledby={`q${i}`} className="answer">
               <div>
-                <p className="body">{a}</p>
+                <p>
+                  {a.split(' ').map((w, k) => <span key={k} style={{ '--i': k }}>{w} </span>)}
+                </p>
               </div>
             </div>
           </li>
@@ -210,4 +249,4 @@ export function Faq() {
       </ul>
     </section>
   );
-}
+});

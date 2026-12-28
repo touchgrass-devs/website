@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
 
 export function scrollToHash(href) {
   const el = document.querySelector(href);
@@ -111,15 +110,13 @@ export function Nav() {
   );
 }
 
-// Edge rulers follow the cursor and the scroll; a press on the paper is struck with a compass.
+// Edge rulers follow the cursor and the scroll.
 export function Chrome() {
   const x = useRef(null);
   const y = useRef(null);
   const left = useRef(null);
-  const compass = useRef(null);
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const move = (e) => {
       if (e.pointerType !== 'mouse') return;
       x.current.style.transform = `translateX(${e.clientX}px)`;
@@ -128,28 +125,12 @@ export function Chrome() {
       y.current.dataset.n = Math.round(e.clientY + window.scrollY);
     };
     const scroll = () => { left.current.style.backgroundPositionY = `${-window.scrollY}px`; };
-    let tl;
-    const press = (e) => {
-      if (reduce || e.target.closest('a, button, input, textarea, [data-slot]')) return;
-      const g = compass.current;
-      const [ring, arm] = g.children;
-      tl?.kill();
-      gsap.set(g, { x: e.clientX, y: e.clientY, opacity: 1 });
-      tl = gsap
-        .timeline()
-        .fromTo(ring, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
-        .fromTo(arm, { rotation: 0, svgOrigin: '0 0' }, { rotation: 360, svgOrigin: '0 0', duration: 0.7, ease: 'power2.inOut' }, 0)
-        .to(g, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 0.8);
-    };
     scroll();
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('scroll', scroll, { passive: true });
-    window.addEventListener('pointerdown', press);
     return () => {
-      tl?.kill();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('scroll', scroll);
-      window.removeEventListener('pointerdown', press);
     };
   }, []);
 
@@ -158,13 +139,6 @@ export function Chrome() {
       <div className="grain" />
       <div className="ruler ruler-x"><i ref={x} /></div>
       <div className="ruler ruler-y" ref={left}><i ref={y} /></div>
-      <svg className="compass">
-        <g ref={compass} opacity="0">
-          <circle r="30" pathLength="1" strokeDasharray="1" />
-          <path d="M0 0H30M27 -3L33 3" />
-          <path d="M-4 0H4M0 -4V4" />
-        </g>
-      </svg>
     </div>
   );
 }
