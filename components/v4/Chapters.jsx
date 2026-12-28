@@ -110,7 +110,7 @@ function Shelf({ s, n }) {
           const k = i * 3 + n;
           return (
             <li key={t} className="book" data-cloth={BINDING[(i + n * 3) % 8]} style={{ '--h': `${9.4 + ((k * 7) % 5) * 0.62}rem`, '--i': i, '--w': `${2.5 + ((k * 3) % 4) * 0.28}rem` }}>
-              <span>{t}</span>
+              <span className="volume"><span>{t}</span></span>
             </li>
           );
         })}

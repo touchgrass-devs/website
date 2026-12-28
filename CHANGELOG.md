@@ -3,6 +3,8 @@
 Dated, newest first. One line per meaningful change. Design rationale lives in `DESIGN.md`; deep history before this file lives in `notes.md` and git log.
 
 ## 2026-12-28
+- **Stack: every book pops out on hover.** Books could freeze while sliding in or slip out from under the cursor; the hover area now stays still and only the drawn book moves.
+- The old building version of the page (`/v4-building`) is deleted.
 - **Contact form sends email** through a small server route (`app/api/contact`) and Resend, with spam protection. It needs two settings before it works: `RESEND_API_KEY` and `CONTACT_TO`.
 - **Design 4: speed pass, same look.** Scripts before the first view 311 to 144 KB, drawings made one at a time and about five times faster, less than half the draw calls in the hero, no layout shift, and a coarser print only on a device that can't keep up.
 
